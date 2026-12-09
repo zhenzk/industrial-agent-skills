@@ -1,5 +1,8 @@
 # factory-screen example
 
+Build steps (2.5D + 3D Blender/Three.js workflow): see
+[`../BUILD_STEPS.md`](../BUILD_STEPS.md).
+
 ## Run
 
 Open `index.html` in any browser. No build step, no dependencies.

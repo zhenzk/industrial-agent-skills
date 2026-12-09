@@ -85,6 +85,10 @@ one isometric floor panel, one clickable valve (open/closed, pipe flow
 follows), one conveyor strip, and a cold-storage panel showing a mock
 4.0 °C. No build step, no dependencies; open it in a browser.
 
+For the full build sequence — 2.5D steps plus the seven-step Blender +
+Three.js workflow for a real 3D dashboard — see
+[`BUILD_STEPS.md`](BUILD_STEPS.md).
+
 ## Verification
 
 - `index.html` was parsed with Python's `html.parser` (no unclosed tags, no

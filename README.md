@@ -46,7 +46,9 @@ node plugins/industrial-agent-skills/skills/modbus-map/example/validate-register
 ```
 
 Open `plugins/industrial-agent-skills/skills/factory-screen/example/index.html`
-in a browser for the 2.5D screen scaffold demo.
+in a browser for the 2.5D screen scaffold demo. Build steps (2.5D + the
+seven-step Blender/Three.js workflow for a real 3D dashboard) are in
+`plugins/industrial-agent-skills/skills/factory-screen/BUILD_STEPS.md`.
 
 ## Layout
 
@@ -114,7 +116,8 @@ node plugins/industrial-agent-skills/skills/modbus-map/example/validate-register
 ```
 
 用浏览器打开 `plugins/industrial-agent-skills/skills/factory-screen/example/index.html`
-看 2.5D 大屏脚手架演示。
+看 2.5D 大屏脚手架演示。搭建步骤（2.5D + 七步 Blender/Three.js 做真 3D 大屏）
+在 `plugins/industrial-agent-skills/skills/factory-screen/BUILD_STEPS.md`。
 
 ## 许可证
 
