@@ -1,0 +1,1 @@
+{"dependencies":{"mqtt":"^5.0.0"},"description":"Runnable demo for the mqtt-dashboard skill. Mock mode needs no dependencies; live mode uses the mqtt package.","license":"MIT","name":"mqtt-dashboard-example","private":true,"scripts":{"demo":"node mqtt-demo.js","demo:live":"node mqtt-demo.js --broker mqtt://test.mosquitto.org:1883"},"version":"0.1.0"}

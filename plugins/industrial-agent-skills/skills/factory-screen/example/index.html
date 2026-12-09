@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>2.5D Factory Screen Scaffold — demo (mock data)</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 16px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p.note { color: #94a3b8; font-size: 13px; margin: 0 0 16px; }
+  .floor {
+    width: 640px; height: 360px; margin: 20px auto; position: relative;
+    background: linear-gradient(#1e293b, #16213a);
+    border: 1px solid #334155; border-radius: 8px;
+    transform: rotateX(55deg) rotateZ(45deg);
+    transform-style: preserve-3d;
+    box-shadow: 0 24px 48px rgba(0,0,0,.5);
+  }
+  .tank {
+    position: absolute; width: 90px; height: 90px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #e2e8f0, #64748b 70%);
+    display: flex; align-items: center; justify-content: center;
+    color: #0f172a; font-weight: 700; font-size: 13px;
+    transform: rotateZ(-45deg); box-shadow: 0 6px 12px rgba(0,0,0,.45);
+  }
+  .tank.t1 { left: 60px; top: 40px; }
+  .tank.t2 { left: 220px; top: 140px; }
+  .pipe {
+    position: absolute; left: 150px; top: 120px; width: 190px; height: 18px;
+    background: #475569; border-radius: 9px; overflow: hidden;
+    transform: rotateZ(-45deg);
+  }
+  .pipe .flow {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent 0%, #38bdf8 50%, transparent 100%);
+    background-size: 60px 100%;
+    animation: flow 1s linear infinite;
+  }
+  .pipe.closed { filter: brightness(.45); }
+  .pipe.closed .flow { animation-play-state: paused; opacity: 0; }
+  @keyframes flow { from { background-position-x: 0; } to { background-position-x: 60px; } }
+  .conveyor {
+    position: absolute; left: 330px; top: 220px; width: 220px; height: 34px;
+    background: #334155; border-radius: 6px; overflow: hidden;
+    transform: rotateZ(-45deg);
+  }
+  .conveyor .belt {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle, #fbbf24 5px, transparent 6px);
+    background-size: 28px 100%; background-repeat: repeat-x;
+    animation: belt 0.8s linear infinite;
+  }
+  .conveyor.stopped .belt { animation-play-state: paused; }
+  @keyframes belt { from { background-position-x: 0; } to { background-position-x: 28px; } }
+  .panel { display: flex; gap: 12px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 12px 16px; min-width: 180px; }
+  .card h2 { font-size: 13px; margin: 0 0 6px; color: #94a3b8; }
+  .card .big { font-size: 24px; font-weight: 700; }
+  .card .ok { color: #4ade80; } .card .warn { color: #fbbf24; }
+  button { background: #0ea5e9; color: #fff; border: none; border-radius: 6px; padding: 8px 14px; cursor: pointer; font-size: 14px; }
+  button:hover { background: #0284c7; }
+</style>
+</head>
+<body>
+<h1>2.5D Factory Screen Scaffold — demo</h1>
+<p class="note">Minimal static scaffold for the factory-screen skill. All values are mock data.
+Click the valve to open/close it — pipe flow follows the valve. Click the conveyor to run/stop it.</p>
+
+<div class="floor">
+  <div class="tank t1">F-101</div>
+  <div class="pipe" id="pipe"><div class="flow"></div></div>
+  <div class="tank t2">F-102</div>
+  <div class="conveyor" id="conveyor"><div class="belt"></div></div>
+</div>
+
+<div class="panel">
+  <div class="card">
+    <h2>Valve V-601</h2>
+    <div class="big" id="valveState">OPEN</div>
+    <button id="valveBtn">Close valve</button>
+  </div>
+  <div class="card">
+    <h2>Conveyor CV-301</h2>
+    <div class="big" id="convState">RUNNING</div>
+    <button id="convBtn">Stop conveyor</button>
+  </div>
+  <div class="card">
+    <h2>Cold storage LK-401 (mock)</h2>
+    <div class="big ok">4.0 °C</div>
+    <div>Range 2–6 °C · <span class="ok">normal</span></div>
+  </div>
+</div>
+
+<script>
+  var valveOpen = true, convRunning = true;
+  var pipe = document.getElementById('pipe');
+  var valveState = document.getElementById('valveState');
+  var valveBtn = document.getElementById('valveBtn');
+  var conveyor = document.getElementById('conveyor');
+  var convState = document.getElementById('convState');
+  var convBtn = document.getElementById('convBtn');
+
+  valveBtn.addEventListener('click', function () {
+    valveOpen = !valveOpen;
+    pipe.classList.toggle('closed', !valveOpen);
+    valveState.textContent = valveOpen ? 'OPEN' : 'CLOSED';
+    valveBtn.textContent = valveOpen ? 'Close valve' : 'Open valve';
+  });
+  convBtn.addEventListener('click', function () {
+    convRunning = !convRunning;
+    conveyor.classList.toggle('stopped', !convRunning);
+    convState.textContent = convRunning ? 'RUNNING' : 'STOPPED';
+    convBtn.textContent = convRunning ? 'Stop conveyor' : 'Start conveyor';
+  });
+</script>
+</body>
+</html>
