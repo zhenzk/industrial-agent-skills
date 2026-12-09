@@ -49,8 +49,44 @@ drift slowly, keeping bars, trend, table and any open detail card in sync.
   the filler head into the packing box.
 - Cold storage LK-401: cabinet, door with snowflake, digital 4.0 °C display,
   range 2–6 °C, status light and a slow-spinning fan.
+- Floor layout (v0.1.5): the two tanks share one baseline at the back; one
+  pipe run connects tank outlets → valve V-601 → elbow → pump P-201 → the
+  filler head over the conveyor, with flanges and pipe supports; a thinner
+  return / CIP pipe runs parallel back to the buffer tank B-301 in the
+  lower-left corner. The cold store sits apart in the upper-right zone and
+  the conveyor lies fully inside the floor. Dashed zone lines and
+  发酵区 / 灌装区 / 冷链区 floor plates mark the three areas, inside a
+  dashed floor frame. Pump and buffer tank are static decoration (no detail
+  card); all v0.1.4 behaviour is unchanged.
 
 ## Verification (recorded 2026-12-09)
+
+### v0.1.5 (2026-12-09) — floor layout straightened and enriched
+
+- Floor only: both tanks aligned on one baseline; pipe rebuilt as a single
+  run (tank outlets → valve → elbow → pump → filler head) with flanges and
+  supports, so closing the valve still dims and stops the whole run;
+  return / CIP thin pipe in parallel back to the new buffer tank B-301;
+  pump P-201 added on the vertical pipe run; cold store moved to the
+  upper-right zone, clear of the conveyor; conveyor pulled fully inside the
+  floor; dashed zone lines + 发酵区 / 灌装区 / 冷链区 floor plates + inset
+  dashed floor frame. No JS or CSS changed; new elements are static only.
+- Geometry checked numerically from the markup: tank bases both at floor
+  y=150, valve pipe-through on the pipe centreline, pump centred on the
+  vertical pipe run, cold store clear of the conveyor, conveyor inside the
+  640×360 floor, return pipe meeting the buffer tank.
+- `index.html` parsed with Python's `html.parser` — no unclosed tags.
+- Inline script passes `node --check`.
+- `example/test-dom.js` — **49 assertions, all passed** (unchanged).
+- Self-containment check: no `http(s)://` URLs, no `<img>` / `<link>` /
+  `script src`; only internal `url(#…)` references; all 78 element ids
+  unique.
+- `scripts/check_repo.py` all green; the other three JS examples pass in
+  mock mode (MQTT 5/5, cold-chain 3 breaches by design, Modbus good table
+  passes / bad table reports exactly 3 errors); `skills-ref validate`
+  "Valid skill" for all four skills.
+- Visual rendering in a real browser was not checked on this VM (no browser
+  here) — worth a quick look when opening the file.
 
 ### v0.1.4 (2026-12-09) — ISA-101 audit fixes
 
