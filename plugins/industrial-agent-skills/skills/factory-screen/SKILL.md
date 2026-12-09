@@ -39,7 +39,12 @@ description: Scaffold a 2.5D manufacturing dashboard — isometric layout princi
   A conveyor shows moving/stopped; product on the line moves only while it runs.
 - Pipe flow animation follows the valve: open → flowing, closed → still and dimmed.
 - A device that has not reported for 2× its expected interval shows "stale",
-  not its last good value.
+  not its last good value. The demo proves this with a "simulate link drop"
+  button: values freeze, grey out, and a "stale" badge appears.
+- Every value carries its context: an analog bar showing the normal band and
+  limits, with the current value marked on it. A bare number with no range
+  tells the operator nothing about whether it is drifting. Out of band turns
+  amber, beyond limits turns red.
 
 ### 4. Industrial dashboard layout
 
@@ -49,6 +54,17 @@ description: Scaffold a 2.5D manufacturing dashboard — isometric layout princi
   below it on narrow screens.
 - Panels: dark blue, thin blue border with corner brackets; readings as
   label-left / value-right rows, monospace numbers, green for normal.
+- Offer a high-performance mode (ISA-101): a grey base where colour is
+  reserved for abnormality. The dark-blue "wall display" look is for
+  visitors and managers; the grey mode is for operators who stare at the
+  screen all shift. One toggle switches between the two — do not ship only
+  one of them.
+- Drill down: clicking a device opens a detail card (faceplate) with its
+  current value, setpoint, trend, and recent alarms. A screen with no
+  drill-down is a poster, not a dashboard.
+- Alarms carry a level (high / medium / low), an acknowledge button, and a
+  recommended action. An alarm that only says "something is wrong" with no
+  action is noise.
 
 ## Component checklist (one workshop screen)
 
@@ -72,6 +88,12 @@ description: Scaffold a 2.5D manufacturing dashboard — isometric layout princi
 
 - **Flat icons**: the first thing users complain about. Fix symbols before adding features.
 - **No state on symbols**: a valve that always looks the same is a picture, not a dashboard.
+- **Bare numbers with no context**: a temperature with no normal band, limits
+  or trend cannot be judged at a glance. Show the value on a bar with its
+  normal band, and a trend next to it.
+- **Colour always on**: if everything is green and cyan while normal, an alarm
+  has nothing left to stand out with. Reserve saturated colour for abnormality
+  (ISA-101); offer a high-performance grey mode.
 - **Flow animation that ignores state**: cups moving on a stopped line destroy trust instantly.
 - **Whole-plant screens**: unreadable at any zoom; split by workshop.
 - **Hard-coded values in the layout**: values must come from data bindings, so the
@@ -85,14 +107,29 @@ one isometric floor panel, one clickable valve (open/closed, pipe flow
 follows), one conveyor strip, and a cold-storage panel showing a mock
 4.0 °C. No build step, no dependencies; open it in a browser.
 
+v0.1.4 adds: a high-performance mode toggle (ISA-101 grey base, colour only
+for abnormal), analog bars with normal band and limits on every reading plus
+a 30-point trend for F-101, device detail cards (click a tank, the valve, the
+conveyor or the cold store), alarms with level / acknowledge / recommended
+action, a mock data bus ticking every 2 s (clock runs, values drift), a
+"simulate link drop" button that freezes values and shows stale, and a valve
+OPENING/CLOSING intermediate state of about 1 s.
+
 For the full build sequence — 2.5D steps plus the seven-step Blender +
 Three.js workflow for a real 3D dashboard — see
-[`BUILD_STEPS.md`](BUILD_STEPS.md).
+[`references/BUILD_STEPS.md`](references/BUILD_STEPS.md). Long reference
+material lives under `references/` so this file stays short (progressive
+disclosure: metadata, then instructions, then resources on demand).
 
 ## Verification
 
 - `index.html` was parsed with Python's `html.parser` (no unclosed tags, no
   malformed markup) — see `example/README.md`.
-- The toggle logic was exercised headlessly with a DOM stub: valve open/closed
-  and conveyor run/stopped both flip state and the pipe/belt classes follow.
+- The toggle logic was exercised headlessly with a DOM stub
+  (`example/test-dom.js`, 49 assertions, all passed): valve open/closed with
+  the intermediate state, conveyor run/stopped, mode switch, detail card
+  open/close, alarm acknowledge, link drop / stale, out-of-band colouring.
+- CI (`.github/workflows/ci.yml`) runs the same checks on every push, plus
+  the other three skills' examples in mock mode, frontmatter validation,
+  and `skills-ref validate` for all four skills (all pass).
   Visual rendering in a real browser was not checked here.

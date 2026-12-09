@@ -1,0 +1,52 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Syntax-check JS examples
+        run: |
+          node --check plugins/industrial-agent-skills/skills/mqtt-dashboard/example/mqtt-demo.js
+          node --check plugins/industrial-agent-skills/skills/cold-chain-monitor/example/cold-chain-check.js
+          node --check plugins/industrial-agent-skills/skills/modbus-map/example/validate-registers.js
+          node --check plugins/industrial-agent-skills/skills/factory-screen/example/test-dom.js
+      - name: Repo checks (frontmatter, HTML, links)
+        run: python3 scripts/check_repo.py --extract-inline /tmp/factory-screen-inline.js
+      - name: Syntax-check factory-screen inline script
+        run: node --check /tmp/factory-screen-inline.js
+      - name: Run factory-screen DOM test
+        run: node plugins/industrial-agent-skills/skills/factory-screen/example/test-dom.js
+      - name: Validate skills with skills-ref
+        run: |
+          for s in mqtt-dashboard factory-screen cold-chain-monitor modbus-map; do
+            npx -y skills-ref validate plugins/industrial-agent-skills/skills/$s
+          done
+      - name: Run MQTT demo (mock mode)
+        run: node plugins/industrial-agent-skills/skills/mqtt-dashboard/example/mqtt-demo.js
+      - name: Run cold-chain check (sample data has 3 breaches by design)
+        run: |
+          set +e
+          node plugins/industrial-agent-skills/skills/cold-chain-monitor/example/cold-chain-check.js > /tmp/cold-chain.log 2>&1
+          code=$?
+          cat /tmp/cold-chain.log
+          test "$code" -eq 1
+          grep -q "3 breach(es)" /tmp/cold-chain.log
+      - name: Run Modbus register validation
+        run: |
+          node plugins/industrial-agent-skills/skills/modbus-map/example/validate-registers.js
+          set +e
+          node plugins/industrial-agent-skills/skills/modbus-map/example/validate-registers.js plugins/industrial-agent-skills/skills/modbus-map/example/registers-bad.json > /tmp/modbus-bad.log 2>&1
+          code=$?
+          cat /tmp/modbus-bad.log
+          test "$code" -eq 1

@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""Repo checks for industrial-agent-skills (run by CI, no dependencies).
+
+  python3 scripts/check_repo.py [--extract-inline PATH]
+
+Checks:
+  1. Every skills/*/SKILL.md has valid frontmatter: `name` matches the
+     folder name (kebab-case, 1-64 chars, no leading/trailing/double
+     hyphens) and `description` exists and is <= 1024 characters.
+  2. factory-screen example/index.html parses with html.parser with no
+     unclosed or stray tags, all element ids are unique, and the file is
+     self-contained (no http(s):// URLs, no <img>/<link>/external script).
+  3. Every relative Markdown link inside plugins/ and the root README
+     resolves to an existing file (catches moved docs, e.g. BUILD_STEPS.md
+     -> references/BUILD_STEPS.md).
+
+With --extract-inline PATH, the inline <script> of index.html is written
+to PATH so CI can run `node --check` on it.
+Exits 0 when everything passes, 1 otherwise.
+"""
+import argparse
+import re
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SKILLS = ROOT / 'plugins' / 'industrial-agent-skills' / 'skills'
+DEMO = SKILLS / 'factory-screen' / 'example' / 'index.html'
+
+failures = []
+
+
+def ok(msg):
+    print('  ok - ' + msg)
+
+
+def fail(msg):
+    failures.append(msg)
+    print('  FAIL - ' + msg)
+
+
+# ---------- 1. SKILL.md frontmatter ----------
+NAME_RE = re.compile(r'^[a-z0-9]+(-[a-z0-9]+)*$')
+
+
+def parse_frontmatter(text, path):
+    m = re.match(r'^---\n(.*?)\n---\n', text, re.S)
+    if not m:
+        fail(f'{path}: missing YAML frontmatter')
+        return {}
+    fields = {}
+    for line in m.group(1).splitlines():
+        if ':' not in line:
+            continue
+        k, v = line.split(':', 1)
+        fields[k.strip()] = v.strip().strip('"').strip("'")
+    return fields
+
+
+print('frontmatter checks:')
+for skill_dir in sorted(SKILLS.iterdir()):
+    if not skill_dir.is_dir():
+        continue
+    md = skill_dir / 'SKILL.md'
+    if not md.exists():
+        fail(f'{skill_dir.name}: SKILL.md missing')
+        continue
+    f = parse_frontmatter(md.read_text(encoding='utf-8'), md)
+    name = f.get('name', '')
+    if name != skill_dir.name:
+        fail(f'{skill_dir.name}: frontmatter name {name!r} != folder name')
+    elif not NAME_RE.match(name) or len(name) > 64:
+        fail(f'{skill_dir.name}: name {name!r} breaks the kebab-case / length rule')
+    else:
+        ok(f'{skill_dir.name}: name matches folder')
+    desc = f.get('description', '')
+    if not desc:
+        fail(f'{skill_dir.name}: description missing')
+    elif len(desc) > 1024:
+        fail(f'{skill_dir.name}: description {len(desc)} chars > 1024')
+    else:
+        ok(f'{skill_dir.name}: description present ({len(desc)} chars)')
+
+# ---------- 2. factory-screen demo HTML ----------
+VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link',
+        'meta', 'param', 'source', 'track', 'wbr'}
+
+
+class TagChecker(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack = []
+        self.errors = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag not in VOID:
+            self.stack.append((tag, self.getpos()))
+
+    def handle_endtag(self, tag):
+        if tag in VOID:
+            return
+        if not self.stack:
+            self.errors.append(f'stray </{tag}> at {self.getpos()}')
+            return
+        if self.stack[-1][0] == tag:
+            self.stack.pop()
+        else:
+            names = [t for t, _ in self.stack]
+            if tag in names:
+                while self.stack and self.stack[-1][0] != tag:
+                    self.errors.append(
+                        f'unclosed <{self.stack[-1][0]}> opened at {self.stack[-1][1]}')
+                    self.stack.pop()
+                self.stack.pop()
+            else:
+                self.errors.append(f'stray </{tag}> at {self.getpos()}')
+
+
+print('demo HTML checks:')
+html = DEMO.read_text(encoding='utf-8')
+checker = TagChecker()
+checker.feed(html)
+checker.close()
+for tag, pos in checker.stack:
+    checker.errors.append(f'unclosed <{tag}> opened at {pos}')
+if checker.errors:
+    for e in checker.errors:
+        fail('index.html: ' + e)
+else:
+    ok('index.html: no unclosed or stray tags (html.parser)')
+
+ids = re.findall(r'id="([^"]+)"', html)
+dupes = sorted(set(i for i in ids if ids.count(i) > 1))
+if dupes:
+    fail(f'index.html: duplicate ids: {dupes}')
+else:
+    ok(f'index.html: all {len(ids)} element ids unique')
+if re.search(r'https?://', html):
+    fail('index.html: contains http(s):// URL (not self-contained)')
+else:
+    ok('index.html: no http(s):// URLs')
+for pat, label in [(r'<img[\s>]', '<img>'), (r'<link[\s>]', '<link>'),
+                   (r'<script[^>]+src=', 'external script src')]:
+    if re.search(pat, html):
+        fail(f'index.html: contains {label}')
+    else:
+        ok(f'index.html: no {label}')
+if '<meta name="viewport" content="width=device-width, initial-scale=1">' in html:
+    ok('index.html: viewport meta present')
+else:
+    fail('index.html: viewport meta missing')
+
+# ---------- 3. relative Markdown links ----------
+print('markdown link checks:')
+LINK_RE = re.compile(r'\]\(([^)\s]+)\)')
+checked = 0
+for md_path in sorted(ROOT.rglob('*.md')):
+    if '.git' in md_path.parts or 'node_modules' in md_path.parts:
+        continue
+    text = md_path.read_text(encoding='utf-8')
+    for target in LINK_RE.findall(text):
+        if target.startswith(('http://', 'https://', '#', 'mailto:')):
+            continue
+        target = target.split('#')[0]
+        if not target:
+            continue
+        resolved = (md_path.parent / target).resolve()
+        checked += 1
+        if not resolved.exists():
+            fail(f'{md_path.relative_to(ROOT)}: broken link -> {target}')
+if not failures:
+    ok(f'all {checked} relative markdown links resolve')
+
+# ---------- 4. optional inline-script extraction ----------
+parser = argparse.ArgumentParser()
+parser.add_argument('--extract-inline', default=None)
+args = parser.parse_args()
+if args.extract_inline:
+    m = re.search(r'<script>(.*?)</script>', html, re.S)
+    if not m:
+        fail('index.html: no inline script to extract')
+    else:
+        Path(args.extract_inline).write_text(m.group(1), encoding='utf-8')
+        ok(f'inline script extracted to {args.extract_inline}')
+
+print()
+if failures:
+    print(f'{len(failures)} check(s) FAILED')
+    sys.exit(1)
+print('all repo checks passed')

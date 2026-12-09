@@ -13,7 +13,7 @@ wrong thresholds, wrong register addresses).
 | Skill | What it teaches the agent |
 | --- | --- |
 | [mqtt-dashboard](plugins/industrial-agent-skills/skills/mqtt-dashboard/SKILL.md) | MQTT real-time dashboards: broker connection, subscriptions, JSON parsing, reconnection, ECharts live charts, WebSocket push |
-| [factory-screen](plugins/industrial-agent-skills/skills/factory-screen/SKILL.md) | 2.5D factory screen scaffolding: isometric layout, realistic (not flat-icon) symbols, valve / conveyor live states |
+| [factory-screen](plugins/industrial-agent-skills/skills/factory-screen/SKILL.md) | 2.5D factory screen scaffolding: isometric layout, realistic (not flat-icon) symbols, valve / conveyor live states, high-performance (ISA-101) mode, analog bars, device detail cards, mock data bus |
 | [cold-chain-monitor](plugins/industrial-agent-skills/skills/cold-chain-monitor/SKILL.md) | Cold-chain monitoring rules: refrigerated storage is **2–6 °C, not −16 °C**, threshold alarms, trend summaries, data validation |
 | [modbus-map](plugins/industrial-agent-skills/skills/modbus-map/SKILL.md) | Modbus register maps: documenting addresses, types, units and scale; reading holding registers; endianness and 0-based vs 1-based traps |
 
@@ -48,17 +48,47 @@ node plugins/industrial-agent-skills/skills/modbus-map/example/validate-register
 Open `plugins/industrial-agent-skills/skills/factory-screen/example/index.html`
 in a browser for the 2.5D screen scaffold demo. Build steps (2.5D + the
 seven-step Blender/Three.js workflow for a real 3D dashboard) are in
-`plugins/industrial-agent-skills/skills/factory-screen/BUILD_STEPS.md`.
+`plugins/industrial-agent-skills/skills/factory-screen/references/BUILD_STEPS.md`.
+
+## Tests and CI
+
+Every push runs `.github/workflows/ci.yml`: syntax checks, the
+factory-screen headless DOM test (`example/test-dom.js`, 49 assertions),
+the three JS examples in mock mode, and SKILL.md frontmatter validation.
+
+Whether the skills actually change agent behaviour is measured by hand,
+not by CI — see [TESTING.md](TESTING.md) for the with-skill vs without-skill
+comparison plan (three scenarios, fixed checklists).
+
+## Verification status
+
+Honest limits, current as of v0.1.4:
+
+- The 2.5D demo's visual rendering was checked headlessly only (DOM stub);
+  real-browser rendering needs a human look. No real screenshot is committed
+  yet — a screenshot from a real browser render is still pending.
+- The Claude Code marketplace listing was not run through
+  `claude plugin validate` on a real Claude Code install (no Claude Code
+  CLI on the verification machine). All four skills do pass the reference
+  validator (`skills-ref validate`, v0.1.5) — also wired into CI.
+- The MQTT live-broker path was not verified here (egress proxy blocks raw
+  TCP to test.mosquitto.org); mock mode is verified.
+- The 3D seven-step workflow is a written method, not exercised end to end
+  on this machine (no Blender installed here).
 
 ## Layout
 
 ```
 .
 ├── .claude-plugin/marketplace.json      # marketplace catalog
+├── .github/workflows/ci.yml            # CI: syntax, DOM test, examples, frontmatter
+├── scripts/check_repo.py               # repo checks used by CI
+├── TESTING.md                          # skill A/B test plan (with vs without skill)
 └── plugins/industrial-agent-skills/
     ├── .claude-plugin/plugin.json       # plugin manifest
     └── skills/<name>/
         ├── SKILL.md                     # skill instructions (English)
+        ├── references/                  # long reference docs (loaded on demand)
         └── example/                     # runnable demo + notes
 ```
 
@@ -87,7 +117,7 @@ MIT © 2026 zhenzk
 | Skill | 内容 |
 | --- | --- |
 | mqtt-dashboard | MQTT 实时看板：broker 连接、订阅、JSON 解析、断线重连、ECharts 实时图、WebSocket 推浏览器 |
-| factory-screen | 2.5D 制造大屏脚手架：等距布局原则、写实图元（不要扁平图标）、阀门 / 输送线动态状态 |
+| factory-screen | 2.5D 制造大屏脚手架：等距布局原则、写实图元（不要扁平图标）、阀门 / 输送线动态状态、高性能模式（ISA-101）、模拟量条、设备详情卡、mock 数据总线 |
 | cold-chain-monitor | 冷链监控规则：低温冷库是 **2–6℃，不是 −16℃**、阈值告警、趋势总结、数据校验 |
 | modbus-map | Modbus 寄存器表：地址、类型、单位、倍率的文档写法，读保持寄存器，大小端与 0 基 / 1 基地址陷阱 |
 
@@ -117,7 +147,29 @@ node plugins/industrial-agent-skills/skills/modbus-map/example/validate-register
 
 用浏览器打开 `plugins/industrial-agent-skills/skills/factory-screen/example/index.html`
 看 2.5D 大屏脚手架演示。搭建步骤（2.5D + 七步 Blender/Three.js 做真 3D 大屏）
-在 `plugins/industrial-agent-skills/skills/factory-screen/BUILD_STEPS.md`。
+在 `plugins/industrial-agent-skills/skills/factory-screen/references/BUILD_STEPS.md`。
+
+## 测试与 CI
+
+每次推送都会跑 `.github/workflows/ci.yml`：语法检查、2.5D 演示的无头
+DOM 测试（`example/test-dom.js`，49 项断言）、三个 JS 示例的 mock 模式、
+SKILL.md frontmatter 校验。
+
+skill 是否真的改变了 agent 的产出，CI 测不出来，要手工对照测——见
+[TESTING.md](TESTING.md)（有 skill 与无 skill 的对照计划，三个场景，
+固定检查清单）。
+
+## 验证状态（截至 v0.1.4，如实记录）
+
+- 2.5D 演示只做了无头验证（DOM 桩），真实浏览器渲染需要人眼确认；
+  仓库里暂无真实截图，待补。
+- Claude Code 插件市场未在真实 Claude Code 上跑过
+  `claude plugin validate`（验证机上没有 Claude Code CLI）；但四个
+  skill 都通过了参考校验器（`skills-ref validate`，v0.1.5），CI 里也
+  接了这一步。
+- MQTT 真实 broker 未验证（本机出口代理挡住了到 test.mosquitto.org
+  的 TCP）；mock 模式已验证。
+- 3D 七步法只是写成文档的方法，未在本机端到端实操（本机无 Blender）。
 
 ## 许可证
 

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2.5D Factory Screen Scaffold — demo (mock data)</title>
 <style>
   body {
@@ -31,6 +32,12 @@
   .topbar .side.right { text-align: right; font-family: ui-monospace, monospace; }
   .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
     background: #22c55e; box-shadow: 0 0 8px #22c55e; margin-right: 6px; }
+  .topbtns { margin-top: 6px; display: flex; gap: 6px; justify-content: flex-end; }
+  .topbtn { background: transparent; border: 1px solid #38bdf8; color: #7dd3fc;
+    border-radius: 4px; padding: 3px 8px; font-size: 12px; cursor: pointer; margin: 0; }
+  .topbtn:hover { background: rgba(56,189,248,.15); }
+  .stale-badge { display: none; background: #f59e0b; color: #1f2937; font-size: 11px;
+    font-weight: 700; border-radius: 3px; padding: 1px 6px; margin-left: 6px; }
   p.note { color: #94a3b8; font-size: 13px; margin: 10px 4px 14px; }
   /* ---- industrial panel ---- */
   .panel-box {
@@ -46,6 +53,7 @@
   .panel-box::before { top: -1px; left: -1px; border-top: 2px solid #38bdf8; border-left: 2px solid #38bdf8; }
   .panel-box::after { bottom: -1px; right: -1px; border-bottom: 2px solid #38bdf8; border-right: 2px solid #38bdf8; }
   .panel-title { font-size: 12px; letter-spacing: 2px; color: #7dd3fc; margin: 0 0 8px; }
+  .dev-title { cursor: pointer; }
   .row { display: flex; justify-content: space-between; align-items: baseline;
     padding: 6px 0; border-bottom: 1px dashed rgba(56,189,248,.15); }
   .row:last-child { border-bottom: none; }
@@ -53,7 +61,25 @@
   .row .v { font-family: ui-monospace, monospace; font-size: 16px; font-weight: 700; color: #4ade80; }
   .row .v .u { font-size: 12px; color: #64748b; font-weight: 400; }
   .row .v.warn { color: #fbbf24; }
+  .row .v.bad { color: #ef4444; }
   .state-big { font-family: ui-monospace, monospace; font-size: 22px; font-weight: 700; color: #4ade80; }
+  .state-big.warn { color: #fbbf24; }
+  /* ---- analog bars (value with normal band + limits) ---- */
+  .reading { padding: 6px 0; border-bottom: 1px dashed rgba(56,189,248,.15); }
+  .reading:last-child { border-bottom: none; }
+  .reading .row { padding: 0 0 4px; border-bottom: none; }
+  .abar { position: relative; height: 8px; background: #16213a;
+    border: 1px solid #1e5a8a; border-radius: 4px; margin: 2px 0 4px; }
+  .abar .band { position: absolute; top: 0; bottom: 0; background: rgba(34,197,94,.4); }
+  .abar .mark { position: absolute; top: -2px; bottom: -2px; width: 3px; margin-left: -1px;
+    background: #e2e8f0; border-radius: 2px; }
+  .abar .mark.warn { background: #fbbf24; }
+  .abar .mark.bad { background: #ef4444; }
+  /* ---- trend mini chart ---- */
+  .trend-box { margin-top: 8px; }
+  .trend-title { font-size: 11px; letter-spacing: 1px; color: #7dd3fc; margin-bottom: 4px; }
+  .trend-svg { width: 100%; height: 48px; display: block; background: #0a1829;
+    border: 1px solid #1e5a8a; border-radius: 3px; }
   /* ---- KPI strip ---- */
   .kpi-row { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
   .kpi { flex: 1 1 180px; }
@@ -68,9 +94,21 @@
   .rail.right { flex: 0 0 240px; }
   .stage { flex: 1 1 660px; min-width: 0; }
   .rail button { width: 100%; }
+  /* ---- alarms ---- */
   .alarm { font-size: 13px; color: #fbbf24; padding: 6px 0; border-bottom: 1px dashed rgba(56,189,248,.15); }
   .alarm:last-child { border-bottom: none; }
   .alarm .t { color: #94a3b8; font-family: ui-monospace, monospace; font-size: 12px; margin-right: 6px; }
+  .alarm .lvl { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px;
+    border-radius: 3px; margin-right: 6px; }
+  .lvl-high { background: #ef4444; color: #fff; }
+  .lvl-mid { background: #f59e0b; color: #1f2937; }
+  .lvl-low { background: #38bdf8; color: #0f172a; }
+  .alarm .act { display: block; font-size: 12px; color: #94a3b8; margin-top: 3px; }
+  .ack-btn { background: none; border: 1px solid #fbbf24; color: #fbbf24; border-radius: 4px;
+    font-size: 11px; padding: 2px 8px; margin-left: 6px; cursor: pointer; width: auto; }
+  .alarm.acked { color: #64748b; }
+  .alarm.acked .act { color: #475569; }
+  .alarm.acked .ack-btn { border-color: #475569; color: #64748b; cursor: default; }
   /* ---- isometric floor (unchanged from v0.1.1) ---- */
   .floor {
     width: 640px; height: 360px; margin: 90px auto 60px; position: relative;
@@ -83,6 +121,7 @@
   .item { position: absolute; transform: rotateZ(-45deg) rotateX(-55deg); transform-origin: 50% 100%; }
   .flat { position: absolute; transform: rotateZ(-45deg); }
   .item svg, .flat svg { display: block; width: 100%; height: 100%; }
+  [data-dev] { cursor: pointer; }
   #pipe.closed { filter: brightness(.45); }
   #pipe.closed .flowline { animation-play-state: paused; opacity: 0; }
   .flowline { animation: dashmove .7s linear infinite; }
@@ -101,6 +140,15 @@
   .cup.d1 { animation-delay: -1.5s; } .cup.d2 { animation-delay: -3s; } .cup.d3 { animation-delay: -4.5s; }
   @keyframes cupmove { from { transform: translateX(0); } to { transform: translateX(260px); } }
   #conveyor.stopped .roller, #conveyor.stopped .cup { animation-play-state: paused; }
+  /* ---- faceplate (device detail card) ---- */
+  .fp-backdrop { position: fixed; inset: 0; background: rgba(2,6,23,.45); z-index: 40; }
+  .faceplate { position: fixed; right: 20px; top: 90px; width: 300px; z-index: 50; }
+  .fp-head { display: flex; justify-content: space-between; align-items: center; }
+  .fp-close { background: none; border: 1px solid #38bdf8; color: #7dd3fc; border-radius: 4px;
+    width: 24px; height: 24px; padding: 0; margin: 0; cursor: pointer; font-size: 14px; line-height: 1; }
+  .fp-big { font-family: ui-monospace, monospace; font-size: 22px; font-weight: 700; color: #4ade80; margin: 8px 0; }
+  .fp-set { font-size: 12px; color: #94a3b8; font-weight: 400; margin-left: 8px; }
+  .fp-alarms { font-size: 13px; color: #fbbf24; margin-top: 8px; }
   /* ---- bottom readings table ---- */
   .table-wrap { margin-top: 12px; }
   table.readings { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -111,6 +159,53 @@
   .foot { color: #64748b; font-size: 12px; margin: 12px 4px 0; }
   button { background: #0ea5e9; color: #fff; border: none; border-radius: 6px; padding: 8px 14px; cursor: pointer; font-size: 14px; margin-top: 8px; }
   button:hover { background: #0284c7; }
+  button:disabled { opacity: .5; cursor: default; }
+  /* ---- stale (link down): values freeze and grey out ---- */
+  body.link-down .row .v, body.link-down .row .v.warn, body.link-down .row .v.bad,
+  body.link-down .state-big, body.link-down table.readings td { color: #94a3b8; }
+  body.link-down .abar .mark { background: #64748b; }
+  /* ---- high-performance mode (ISA-101): grey base, colour only for abnormal ---- */
+  body.hpm { color: #1f2937; background-color: #a8adb2; background-image: none; }
+  body.hpm .topbar { border-bottom-color: #4b5563; box-shadow: none; }
+  body.hpm .topbar .title { color: #111827; text-shadow: none; }
+  body.hpm .topbar .side { color: #374151; }
+  body.hpm .topbtn { border-color: #4b5563; color: #374151; }
+  body.hpm .topbtn:hover { background: rgba(75,85,99,.15); }
+  body.hpm p.note, body.hpm .foot { color: #4b5563; }
+  body.hpm .panel-box { background: #dfe2e5; border-color: #6b7280; box-shadow: none; }
+  body.hpm .panel-box::before { border-top-color: #4b5563; border-left-color: #4b5563; }
+  body.hpm .panel-box::after { border-bottom-color: #4b5563; border-right-color: #4b5563; }
+  body.hpm .panel-title, body.hpm .trend-title { color: #374151; }
+  body.hpm .row { border-bottom-color: rgba(75,85,99,.35); }
+  body.hpm .row .k { color: #4b5563; }
+  body.hpm .row .v, body.hpm .state-big, body.hpm .kpi-val { color: #1f2937; }
+  body.hpm .row .v .u, body.hpm .kpi-val .u { color: #6b7280; }
+  body.hpm .row .v.warn, body.hpm .state-big.warn, body.hpm .kpi-val.warn { color: #b45309; }
+  body.hpm .row .v.bad { color: #b91c1c; }
+  body.hpm .reading { border-bottom-color: rgba(75,85,99,.35); }
+  body.hpm .abar { background: #c9ccd0; border-color: #6b7280; }
+  body.hpm .abar .band { background: rgba(75,85,99,.5); }
+  body.hpm .abar .mark { background: #1f2937; }
+  body.hpm .abar .mark.warn { background: #b45309; }
+  body.hpm .abar .mark.bad { background: #b91c1c; }
+  body.hpm .trend-svg { background: #d0d3d6; border-color: #6b7280; }
+  body.hpm #trend-f101, body.hpm #fpTrendPoly { stroke: #4b5563; }
+  body.hpm .floor { background: #c9ccd0; border-color: #6b7280; box-shadow: 0 12px 24px rgba(0,0,0,.25); }
+  body.hpm .floor svg { filter: saturate(.3); }
+  body.hpm #pipe .flowline { stroke: #64748b; }
+  body.hpm table.readings th { color: #1f2937; background: #c9ccd0; }
+  body.hpm table.readings th, body.hpm table.readings td { border-color: #6b7280; }
+  body.hpm table.readings td { color: #1f2937; }
+  body.hpm table.readings td:first-child, body.hpm table.readings th:first-child { color: #4b5563; }
+  body.hpm button { background: #6b7280; }
+  body.hpm button:hover { background: #4b5563; }
+  body.hpm .alarm { color: #92400e; }
+  body.hpm .alarm .t, body.hpm .alarm .act { color: #4b5563; }
+  body.hpm .alarm.acked { color: #6b7280; }
+  body.hpm .fp-big { color: #1f2937; }
+  body.hpm .fp-set { color: #4b5563; }
+  body.hpm .fp-alarms { color: #92400e; }
+  body.hpm .fp-close { border-color: #4b5563; color: #374151; }
 </style>
 </head>
 <body>
@@ -118,32 +213,52 @@
   <header class="topbar">
     <div class="side left"><span class="dot"></span>运行中 · mock</div>
     <div class="title">低温酸奶智慧工厂 · 2.5D 生产监控</div>
-    <div class="side right">2026-12-09 20:17 · mock</div>
+    <div class="side right">
+      <div><span id="clockEl">2026-12-09 21:00 · mock</span><span id="staleBadge" class="stale-badge">数据过期</span></div>
+      <div class="topbtns"><button id="modeBtn" class="topbtn">高性能模式</button><button id="linkBtn" class="topbtn">模拟断线</button></div>
+    </div>
   </header>
-  <p class="note">Minimal static scaffold for the factory-screen skill. All values are mock data.
-  Use the V-601 panel to open/close the valve — pipe flow follows the valve.
-  Use the CV-301 panel to run/stop the conveyor.</p>
+  <p class="note">Minimal static scaffold for the factory-screen skill. All values are mock data,
+  updated by a mock data bus every 2 s. Click a tank, the valve, the conveyor or the
+  cold store (or a device panel title) to open its detail card. Use the top-right
+  buttons to switch to high-performance mode (ISA-101: grey base, colour only for
+  abnormal) or to simulate a link drop (values freeze and show stale).</p>
 
   <div class="kpi-row">
     <div class="panel-box kpi"><div class="kpi-label">今日产量</div><div class="kpi-val">86.7 <span class="u">t</span></div></div>
     <div class="panel-box kpi"><div class="kpi-label">合格率</div><div class="kpi-val">99.1 <span class="u">%</span></div></div>
     <div class="panel-box kpi"><div class="kpi-label">能耗</div><div class="kpi-val">12,524 <span class="u">kWh</span></div></div>
-    <div class="panel-box kpi"><div class="kpi-label">告警</div><div class="kpi-val warn">2</div></div>
+    <div class="panel-box kpi"><div class="kpi-label">告警</div><div class="kpi-val warn" id="kpiAlarms">2</div></div>
   </div>
 
   <div class="main">
     <aside class="rail left">
       <div class="panel-box">
         <div class="panel-title">发酵监控</div>
-        <div class="row"><span class="k">F-101 温度</span><span class="v">42.0 <span class="u">°C</span></span></div>
-        <div class="row"><span class="k">F-101 液位</span><span class="v">78 <span class="u">%</span></span></div>
-        <div class="row"><span class="k">F-102 温度</span><span class="v">41.8 <span class="u">°C</span></span></div>
-        <div class="row"><span class="k">F-102 液位</span><span class="v">64 <span class="u">%</span></span></div>
+        <div class="reading">
+          <div class="row"><span class="k">F-101 温度</span><span class="v" id="v-f101-temp">42.0 <span class="u">°C</span></span></div>
+          <div class="abar" title="正常带 40–44 °C，限值 35–50 °C"><span class="band" style="left:33.3%;width:26.7%"></span><span class="mark" id="bar-f101-temp" style="left:46.7%"></span></div>
+        </div>
+        <div class="reading">
+          <div class="row"><span class="k">F-101 液位</span><span class="v" id="v-f101-level">78 <span class="u">%</span></span></div>
+          <div class="abar" title="正常带 60–90 %，限值 0–100 %"><span class="band" style="left:60%;width:30%"></span><span class="mark" id="bar-f101-level" style="left:78%"></span></div>
+        </div>
+        <div class="reading">
+          <div class="row"><span class="k">F-102 温度</span><span class="v" id="v-f102-temp">41.8 <span class="u">°C</span></span></div>
+          <div class="abar" title="正常带 40–44 °C，限值 35–50 °C"><span class="band" style="left:33.3%;width:26.7%"></span><span class="mark" id="bar-f102-temp" style="left:45.3%"></span></div>
+        </div>
+        <div class="reading">
+          <div class="row"><span class="k">F-102 液位</span><span class="v" id="v-f102-level">64 <span class="u">%</span></span></div>
+          <div class="abar" title="正常带 60–90 %，限值 0–100 %"><span class="band" style="left:60%;width:30%"></span><span class="mark" id="bar-f102-level" style="left:64%"></span></div>
+        </div>
+        <div class="trend-box">
+          <div class="trend-title">F-101 温度趋势（30 点 · mock）</div>
+          <svg viewBox="0 0 220 48" class="trend-svg"><polyline id="trend-f101" fill="none" stroke="#38bdf8" stroke-width="1.5" points=""/></svg>
+        </div>
       </div>
       <div class="panel-box">
         <div class="panel-title">活动告警</div>
-        <div class="alarm"><span class="t">20:02</span>V-601 开度反馈延迟</div>
-        <div class="alarm"><span class="t">19:47</span>CV-301 电机电流偏高</div>
+        <div id="alarmList"></div>
       </div>
     </aside>
 
@@ -167,7 +282,7 @@
         </div>
 
         <!-- fermentation tank F-101 -->
-        <div class="item" style="left:30px; top:0; width:120px; height:170px;">
+        <div class="item" id="tank1" data-dev="F-101" style="left:30px; top:0; width:120px; height:170px;">
           <svg viewBox="0 0 120 170">
             <defs>
               <linearGradient id="t1Body" x1="0" y1="0" x2="1" y2="0">
@@ -209,7 +324,7 @@
         </div>
 
         <!-- fermentation tank F-102 -->
-        <div class="item" style="left:140px; top:-110px; width:120px; height:170px;">
+        <div class="item" id="tank2" data-dev="F-102" style="left:140px; top:-110px; width:120px; height:170px;">
           <svg viewBox="0 0 120 170">
             <defs>
               <linearGradient id="t2Body" x1="0" y1="0" x2="1" y2="0">
@@ -251,7 +366,7 @@
         </div>
 
         <!-- on/off valve V-601 -->
-        <div class="item" id="valve" style="left:105px; top:19px; width:100px; height:132px;">
+        <div class="item" id="valve" data-dev="V-601" style="left:105px; top:19px; width:100px; height:132px;">
           <svg viewBox="0 0 100 132">
             <defs>
               <linearGradient id="vSteel" x1="0" y1="0" x2="1" y2="0">
@@ -283,7 +398,7 @@
         </div>
 
         <!-- cold storage LK-401 -->
-        <div class="item" style="left:400px; top:0; width:180px; height:160px;">
+        <div class="item" id="cold" data-dev="LK-401" style="left:400px; top:0; width:180px; height:160px;">
           <svg viewBox="0 0 180 160">
             <defs>
               <linearGradient id="lkBody" x1="0" y1="0" x2="0" y2="1">
@@ -323,7 +438,7 @@
         </div>
 
         <!-- conveyor CV-301 -->
-        <div class="item" id="conveyor" style="left:370px; top:230px; width:260px; height:90px;">
+        <div class="item" id="conveyor" data-dev="CV-301" style="left:370px; top:230px; width:260px; height:90px;">
           <svg viewBox="0 0 260 90">
             <defs>
               <linearGradient id="cvSteel" x1="0" y1="0" x2="1" y2="0">
@@ -387,21 +502,27 @@
 
     <aside class="rail right">
       <div class="panel-box">
-        <div class="panel-title">开关阀 V-601</div>
+        <div class="panel-title dev-title" id="pt-valve" data-dev="V-601">开关阀 V-601</div>
         <div class="row"><span class="k">状态</span><span class="state-big" id="valveState">OPEN</span></div>
-        <div class="row"><span class="k">开度</span><span class="v">100 <span class="u">%</span></span></div>
-        <div class="row"><span class="k">流量</span><span class="v">12.5 <span class="u">m³/h</span></span></div>
+        <div class="reading">
+          <div class="row"><span class="k">开度</span><span class="v" id="v-valve-open">100 <span class="u">%</span></span></div>
+          <div class="abar" title="正常带 90–100 %，限值 0–100 %"><span class="band" style="left:90%;width:10%"></span><span class="mark" id="bar-valve-open" style="left:98%"></span></div>
+        </div>
+        <div class="row"><span class="k">流量</span><span class="v" id="v-valve-flow">12.5 <span class="u">m³/h</span></span></div>
         <button id="valveBtn">Close valve</button>
       </div>
       <div class="panel-box">
-        <div class="panel-title">输送线 CV-301</div>
+        <div class="panel-title dev-title" id="pt-conv" data-dev="CV-301">输送线 CV-301</div>
         <div class="row"><span class="k">状态</span><span class="state-big" id="convState">RUNNING</span></div>
-        <div class="row"><span class="k">速度</span><span class="v">1.2 <span class="u">m/s</span></span></div>
+        <div class="row"><span class="k">速度</span><span class="v" id="v-conv-speed">1.2 <span class="u">m/s</span></span></div>
         <button id="convBtn">Stop conveyor</button>
       </div>
       <div class="panel-box">
-        <div class="panel-title">冷库 LK-401</div>
-        <div class="row"><span class="k">温度</span><span class="v">4.0 <span class="u">°C</span></span></div>
+        <div class="panel-title dev-title" id="pt-lk" data-dev="LK-401">冷库 LK-401</div>
+        <div class="reading">
+          <div class="row"><span class="k">温度</span><span class="v" id="v-lk-temp">4.0 <span class="u">°C</span></span></div>
+          <div class="abar" title="正常带 2–6 °C，限值 0–10 °C"><span class="band" style="left:20%;width:40%"></span><span class="mark" id="bar-lk-temp" style="left:40%"></span></div>
+        </div>
         <div class="row"><span class="k">范围</span><span class="v">2–6 <span class="u">°C</span></span></div>
         <div class="row"><span class="k">状态</span><span class="v">NORMAL</span></div>
       </div>
@@ -412,15 +533,49 @@
     <div class="panel-title">设备读数</div>
     <table class="readings">
       <tr><th>设备</th><th>F-101 温度</th><th>F-102 温度</th><th>V-601 开度</th><th>CV-301 速度</th><th>LK-401 温度</th></tr>
-      <tr><td>实际值</td><td>42.0 °C</td><td>41.8 °C</td><td>100 %</td><td>1.2 m/s</td><td>4.0 °C</td></tr>
+      <tr><td>实际值</td><td id="t-f101-temp">42.0 °C</td><td id="t-f102-temp">41.8 °C</td><td id="t-valve-open">100 %</td><td id="t-conv-speed">1.2 m/s</td><td id="t-lk-temp">4.0 °C</td></tr>
       <tr><td>设定值</td><td>42.0 °C</td><td>42.0 °C</td><td>100 %</td><td>1.2 m/s</td><td>4.0 °C</td></tr>
     </table>
   </div>
   <p class="foot">All values are mock data. No build step, no dependencies — open index.html in a browser.</p>
 </div>
 
+<div id="fpBackdrop" class="fp-backdrop" style="display:none"></div>
+<div id="fp" class="faceplate panel-box" style="display:none" role="dialog" aria-label="设备详情">
+  <div class="fp-head"><span class="panel-title" id="fpTitle" style="margin:0">F-101</span><button id="fpClose" class="fp-close">×</button></div>
+  <div class="fp-big"><span id="fpValue">42.0 °C</span><span id="fpSet" class="fp-set">设定 42.0 °C</span></div>
+  <svg viewBox="0 0 220 48" class="trend-svg"><polyline id="fpTrendPoly" fill="none" stroke="#38bdf8" stroke-width="1.5" points=""/></svg>
+  <div class="fp-alarms" id="fpAlarms">无活动告警</div>
+</div>
+
 <script>
-  var valveOpen = true, convRunning = true;
+  // ---- mock data bus: one state object, ticked every 2 s (mock data) ----
+  var S = {
+    f101Temp: 42.0, f101Level: 78, f102Temp: 41.8, f102Level: 64,
+    opening: 100, flow: 12.5, convSpeed: 1.2, lkTemp: 4.0,
+    valveOpen: true, valveMoving: false, convRunning: true, linkDown: false
+  };
+  var RANGES = {
+    f101Temp: { min: 35, max: 50, lo: 40, hi: 44, unit: ' °C', digits: 1 },
+    f101Level: { min: 0, max: 100, lo: 60, hi: 90, unit: ' %', digits: 0 },
+    f102Temp: { min: 35, max: 50, lo: 40, hi: 44, unit: ' °C', digits: 1 },
+    f102Level: { min: 0, max: 100, lo: 60, hi: 90, unit: ' %', digits: 0 },
+    opening: { min: 0, max: 100, lo: 90, hi: 100, unit: ' %', digits: 0 },
+    lkTemp: { min: 0, max: 10, lo: 2, hi: 6, unit: ' °C', digits: 1 }
+  };
+  var VALUE_ELS = { f101Temp: 'v-f101-temp', f101Level: 'v-f101-level', f102Temp: 'v-f102-temp',
+    f102Level: 'v-f102-level', opening: 'v-valve-open', lkTemp: 'v-lk-temp' };
+  var BAR_ELS = { f101Temp: 'bar-f101-temp', f101Level: 'bar-f101-level', f102Temp: 'bar-f102-temp',
+    f102Level: 'bar-f102-level', opening: 'bar-valve-open', lkTemp: 'bar-lk-temp' };
+  var TABLE_ELS = { f101Temp: 't-f101-temp', f102Temp: 't-f102-temp',
+    opening: 't-valve-open', lkTemp: 't-lk-temp' };
+
+  var clockEl = document.getElementById('clockEl');
+  var staleBadge = document.getElementById('staleBadge');
+  var modeBtn = document.getElementById('modeBtn');
+  var linkBtn = document.getElementById('linkBtn');
+  var kpiAlarms = document.getElementById('kpiAlarms');
+  var alarmList = document.getElementById('alarmList');
   var pipe = document.getElementById('pipe');
   var valve = document.getElementById('valve');
   var valveState = document.getElementById('valveState');
@@ -428,20 +583,242 @@
   var conveyor = document.getElementById('conveyor');
   var convState = document.getElementById('convState');
   var convBtn = document.getElementById('convBtn');
+  var fp = document.getElementById('fp');
+  var fpBackdrop = document.getElementById('fpBackdrop');
+  var fpTitle = document.getElementById('fpTitle');
+  var fpValue = document.getElementById('fpValue');
+  var fpSet = document.getElementById('fpSet');
+  var fpTrendPoly = document.getElementById('fpTrendPoly');
+  var fpAlarms = document.getElementById('fpAlarms');
+  var fpClose = document.getElementById('fpClose');
 
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function clockStr(d) {
+    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' +
+      p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()) + ' · mock';
+  }
+  function posPct(v, min, max) { return clamp(Math.round((v - min) / (max - min) * 1000) / 10, 2, 98); }
+  function bandClass(v, r) {
+    if (v < r.min || v > r.max) return 'bad';
+    if (v < r.lo || v > r.hi) return 'warn';
+    return '';
+  }
+
+  // ---- trend history: 30 mock points per signal ----
+  function seedHistory(base, step, n) {
+    var h = [], v = base, s = 12345;
+    for (var i = 0; i < n; i++) {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      v += ((s / 4294967296) - 0.5) * step;
+      h.push(Math.round(v * 10) / 10);
+    }
+    h[n - 1] = base;
+    return h;
+  }
+  var H = {
+    f101Temp: seedHistory(42.0, 0.3, 30),
+    f102Temp: seedHistory(41.8, 0.3, 30),
+    opening: seedHistory(100, 0, 30),
+    convSpeed: seedHistory(1.2, 0.1, 30),
+    lkTemp: seedHistory(4.0, 0.2, 30)
+  };
+  function pushHist(key, v) { H[key].push(v); if (H[key].length > 30) H[key].shift(); }
+  function renderTrend(poly, hist, min, max) {
+    var pts = [];
+    for (var i = 0; i < hist.length; i++) {
+      var x = (i * (220 / (hist.length - 1))).toFixed(1);
+      var y = (46 - clamp((hist[i] - min) / (max - min), 0, 1) * 44).toFixed(1);
+      pts.push(x + ',' + y);
+    }
+    poly.setAttribute('points', pts.join(' '));
+  }
+
+  // ---- values + analog bars + table, kept in sync by the bus ----
+  function setReading(key) {
+    var r = RANGES[key], v = S[key];
+    // A closed valve at 0 % opening is an intended state, not a warning.
+    var cls = (key === 'opening' && !S.valveOpen) ? '' : bandClass(v, r);
+    var el = document.getElementById(VALUE_ELS[key]);
+    el.className = 'v' + (cls ? ' ' + cls : '');
+    el.innerHTML = v.toFixed(r.digits) + ' <span class="u">' + r.unit.trim() + '</span>';
+    var bar = document.getElementById(BAR_ELS[key]);
+    bar.style.left = posPct(v, r.min, r.max) + '%';
+    bar.className = 'mark' + (cls ? ' ' + cls : '');
+    if (TABLE_ELS[key]) document.getElementById(TABLE_ELS[key]).textContent = v.toFixed(r.digits) + r.unit;
+  }
+  function updateAll() {
+    ['f101Temp', 'f101Level', 'f102Temp', 'f102Level', 'opening', 'lkTemp'].forEach(setReading);
+    document.getElementById('v-valve-flow').innerHTML = S.flow.toFixed(1) + ' <span class="u">m³/h</span>';
+    document.getElementById('v-conv-speed').innerHTML = S.convSpeed.toFixed(1) + ' <span class="u">m/s</span>';
+    document.getElementById('t-conv-speed').textContent = S.convSpeed.toFixed(1) + ' m/s';
+    renderTrend(document.getElementById('trend-f101'), H.f101Temp, 35, 50);
+    if (currentDev) refreshFace();
+  }
+
+  function tick() {
+    clockEl.textContent = clockStr(new Date());
+    if (S.linkDown) return; // link down: values freeze, stale badge stays on
+    S.f101Temp = clamp(S.f101Temp + (Math.random() - 0.5) * 0.2, 35, 50);
+    S.f101Level = clamp(S.f101Level + Math.round((Math.random() - 0.5) * 2), 0, 100);
+    S.f102Temp = clamp(S.f102Temp + (Math.random() - 0.5) * 0.2, 35, 50);
+    S.f102Level = clamp(S.f102Level + Math.round((Math.random() - 0.5) * 2), 0, 100);
+    S.flow = S.valveOpen ? clamp(S.flow + (Math.random() - 0.5) * 0.4, 11, 14) : 0;
+    S.convSpeed = S.convRunning ? clamp(S.convSpeed + (Math.random() - 0.5) * 0.06, 1.0, 1.4) : 0;
+    S.lkTemp = clamp(S.lkTemp + (Math.random() - 0.5) * 0.2, 0, 10);
+    pushHist('f101Temp', S.f101Temp);
+    pushHist('f102Temp', S.f102Temp);
+    pushHist('opening', S.opening);
+    pushHist('convSpeed', S.convSpeed);
+    pushHist('lkTemp', S.lkTemp);
+    updateAll();
+  }
+
+  // ---- alarms: level + acknowledge + recommended action ----
+  var ALARMS = [
+    { id: 'a1', t: '20:02', dev: 'V-601', level: '中', text: 'V-601 开度反馈延迟',
+      action: '建议：检查阀位反馈回路，确认后复位。', acked: false },
+    { id: 'a2', t: '19:47', dev: 'CV-301', level: '高', text: 'CV-301 电机电流偏高',
+      action: '建议：降速运行，检查减速机润滑。', acked: false }
+  ];
+  function updateKpi() {
+    var n = ALARMS.filter(function (a) { return !a.acked; }).length;
+    kpiAlarms.textContent = String(n);
+    kpiAlarms.className = 'kpi-val' + (n > 0 ? ' warn' : '');
+  }
+  function ackAlarm(id) {
+    ALARMS.forEach(function (a) { if (a.id === id) a.acked = true; });
+    renderAlarms();
+  }
+  function renderAlarms() {
+    alarmList.innerHTML = '';
+    ALARMS.forEach(function (a) {
+      var row = document.createElement('div');
+      row.setAttribute('id', 'alarm-' + a.id);
+      row.className = 'alarm' + (a.acked ? ' acked' : '');
+      var lvlCls = a.level === '高' ? 'lvl-high' : (a.level === '中' ? 'lvl-mid' : 'lvl-low');
+      var head = document.createElement('div');
+      head.innerHTML = '<span class="t">' + a.t + '</span><span class="lvl ' + lvlCls + '">' +
+        a.level + '</span>' + a.text;
+      var btn = document.createElement('button');
+      btn.setAttribute('id', 'ack-' + a.id);
+      btn.className = 'ack-btn';
+      btn.textContent = a.acked ? '已确认' : '确认';
+      if (a.acked) btn.disabled = true;
+      btn.addEventListener('click', function () { ackAlarm(a.id); });
+      head.appendChild(btn);
+      row.appendChild(head);
+      var act = document.createElement('div');
+      act.className = 'act';
+      act.textContent = a.action;
+      row.appendChild(act);
+      alarmList.appendChild(row);
+    });
+    updateKpi();
+  }
+
+  // ---- device detail card (faceplate) ----
+  var DEVICES = {
+    'F-101': { title: '发酵罐 F-101', set: '设定 42.0 °C', hist: 'f101Temp', min: 35, max: 50,
+      getValue: function () { return S.f101Temp.toFixed(1) + ' °C'; } },
+    'F-102': { title: '发酵罐 F-102', set: '设定 42.0 °C', hist: 'f102Temp', min: 35, max: 50,
+      getValue: function () { return S.f102Temp.toFixed(1) + ' °C'; } },
+    'V-601': { title: '开关阀 V-601', set: '设定开度 100 %', hist: 'opening', min: 0, max: 100,
+      getValue: function () { return (S.valveOpen ? 'OPEN' : 'CLOSED') + ' · 开度 ' + S.opening + ' %'; } },
+    'CV-301': { title: '输送线 CV-301', set: '设定速度 1.2 m/s', hist: 'convSpeed', min: 0, max: 2,
+      getValue: function () { return (S.convRunning ? 'RUNNING' : 'STOPPED') + ' · ' + S.convSpeed.toFixed(1) + ' m/s'; } },
+    'LK-401': { title: '冷库 LK-401', set: '设定 4.0 °C · 范围 2–6 °C', hist: 'lkTemp', min: 0, max: 10,
+      getValue: function () { return S.lkTemp.toFixed(1) + ' °C'; } }
+  };
+  var currentDev = null;
+  function refreshFace() {
+    if (!currentDev) return;
+    var d = DEVICES[currentDev];
+    fpValue.textContent = d.getValue();
+    renderTrend(fpTrendPoly, H[d.hist], d.min, d.max);
+  }
+  function openFace(dev) {
+    currentDev = dev;
+    var d = DEVICES[dev];
+    fpTitle.textContent = d.title;
+    fpSet.textContent = d.set;
+    refreshFace();
+    var list = ALARMS.filter(function (a) { return a.dev === dev && !a.acked; });
+    fpAlarms.innerHTML = list.length ? list.map(function (a) {
+      return '<div>[' + a.level + '] ' + a.t + ' ' + a.text + ' — ' + a.action + '</div>';
+    }).join('') : '无活动告警';
+    fp.style.display = 'block';
+    fpBackdrop.style.display = 'block';
+  }
+  function closeFace() {
+    currentDev = null;
+    fp.style.display = 'none';
+    fpBackdrop.style.display = 'none';
+  }
+  fpClose.addEventListener('click', closeFace);
+  fpBackdrop.addEventListener('click', closeFace);
+  function bindFace(id, dev) {
+    document.getElementById(id).addEventListener('click', function () { openFace(dev); });
+  }
+  bindFace('tank1', 'F-101');
+  bindFace('tank2', 'F-102');
+  bindFace('valve', 'V-601');
+  bindFace('cold', 'LK-401');
+  bindFace('conveyor', 'CV-301');
+  bindFace('pt-valve', 'V-601');
+  bindFace('pt-conv', 'CV-301');
+  bindFace('pt-lk', 'LK-401');
+
+  // ---- valve with intermediate state (OPENING / CLOSING ~1 s) ----
   valveBtn.addEventListener('click', function () {
-    valveOpen = !valveOpen;
-    pipe.classList.toggle('closed', !valveOpen);
-    valve.classList.toggle('closed', !valveOpen);
-    valveState.textContent = valveOpen ? 'OPEN' : 'CLOSED';
-    valveBtn.textContent = valveOpen ? 'Close valve' : 'Open valve';
+    if (S.valveMoving) return;
+    S.valveMoving = true;
+    valveBtn.disabled = true;
+    var targetOpen = !S.valveOpen;
+    valveState.textContent = targetOpen ? 'OPENING' : 'CLOSING';
+    valveState.className = 'state-big warn';
+    setTimeout(function () {
+      S.valveOpen = targetOpen;
+      S.valveMoving = false;
+      valveBtn.disabled = false;
+      pipe.classList.toggle('closed', !S.valveOpen);
+      valve.classList.toggle('closed', !S.valveOpen);
+      S.opening = S.valveOpen ? 100 : 0;
+      S.flow = S.valveOpen ? 12.5 : 0;
+      valveState.textContent = S.valveOpen ? 'OPEN' : 'CLOSED';
+      valveState.className = 'state-big';
+      valveBtn.textContent = S.valveOpen ? 'Close valve' : 'Open valve';
+      updateAll();
+    }, 1000);
   });
   convBtn.addEventListener('click', function () {
-    convRunning = !convRunning;
-    conveyor.classList.toggle('stopped', !convRunning);
-    convState.textContent = convRunning ? 'RUNNING' : 'STOPPED';
-    convBtn.textContent = convRunning ? 'Stop conveyor' : 'Start conveyor';
+    S.convRunning = !S.convRunning;
+    conveyor.classList.toggle('stopped', !S.convRunning);
+    convState.textContent = S.convRunning ? 'RUNNING' : 'STOPPED';
+    convBtn.textContent = S.convRunning ? 'Stop conveyor' : 'Start conveyor';
   });
+
+  // ---- high-performance mode (ISA-101) ----
+  modeBtn.addEventListener('click', function () {
+    var hpm = document.body.classList.toggle('hpm');
+    modeBtn.textContent = hpm ? '墙屏模式' : '高性能模式';
+  });
+
+  // ---- simulate link drop / restore (stale demo) ----
+  linkBtn.addEventListener('click', function () {
+    S.linkDown = !S.linkDown;
+    document.body.classList.toggle('link-down', S.linkDown);
+    staleBadge.style.display = S.linkDown ? 'inline-block' : 'none';
+    linkBtn.textContent = S.linkDown ? '恢复连接' : '模拟断线';
+    if (!S.linkDown) updateAll();
+  });
+
+  // ---- init ----
+  renderAlarms();
+  updateAll();
+  clockEl.textContent = clockStr(new Date());
+  setInterval(tick, 2000);
+  window.__demo = { state: S, history: H, tick: tick, version: '0.1.4' };
 </script>
 </body>
 </html>
