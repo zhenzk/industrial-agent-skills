@@ -41,6 +41,15 @@ description: Scaffold a 2.5D manufacturing dashboard — isometric layout princi
 - A device that has not reported for 2× its expected interval shows "stale",
   not its last good value.
 
+### 4. Industrial dashboard layout
+
+- Frame the screen like a control-room display: top bar (title, status, time),
+  KPI strip, side data rails, bottom readings table (actual vs setpoint,
+  aligned in columns). The isometric floor stays in the centre; rails wrap
+  below it on narrow screens.
+- Panels: dark blue, thin blue border with corner brackets; readings as
+  label-left / value-right rows, monospace numbers, green for normal.
+
 ## Component checklist (one workshop screen)
 
 - KPI row: output, yield / pass rate, energy, active alarms.
@@ -70,10 +79,11 @@ description: Scaffold a 2.5D manufacturing dashboard — isometric layout princi
 
 ## Example
 
-`example/index.html` — a minimal static scaffold: one isometric floor panel,
-one clickable valve (open/closed, pipe flow follows), one conveyor strip, and
-a cold-storage panel showing a mock 4.0 °C. No build step, no dependencies;
-open it in a browser.
+`example/index.html` — a minimal static scaffold: an industrial dashboard
+layout (top bar, KPI strip, side data rails, bottom readings table) around
+one isometric floor panel, one clickable valve (open/closed, pipe flow
+follows), one conveyor strip, and a cold-storage panel showing a mock
+4.0 °C. No build step, no dependencies; open it in a browser.
 
 ## Verification
 
