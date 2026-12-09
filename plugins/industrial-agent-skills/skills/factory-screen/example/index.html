@@ -8,49 +8,34 @@
   h1 { font-size: 18px; margin: 0 0 4px; }
   p.note { color: #94a3b8; font-size: 13px; margin: 0 0 16px; }
   .floor {
-    width: 640px; height: 360px; margin: 20px auto; position: relative;
+    width: 640px; height: 360px; margin: 90px auto 60px; position: relative;
     background: linear-gradient(#1e293b, #16213a);
     border: 1px solid #334155; border-radius: 8px;
     transform: rotateX(55deg) rotateZ(45deg);
     transform-style: preserve-3d;
     box-shadow: 0 24px 48px rgba(0,0,0,.5);
   }
-  .tank {
-    position: absolute; width: 90px; height: 90px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #e2e8f0, #64748b 70%);
-    display: flex; align-items: center; justify-content: center;
-    color: #0f172a; font-weight: 700; font-size: 13px;
-    transform: rotateZ(-45deg); box-shadow: 0 6px 12px rgba(0,0,0,.45);
-  }
-  .tank.t1 { left: 60px; top: 40px; }
-  .tank.t2 { left: 220px; top: 140px; }
-  .pipe {
-    position: absolute; left: 150px; top: 120px; width: 190px; height: 18px;
-    background: #475569; border-radius: 9px; overflow: hidden;
-    transform: rotateZ(-45deg);
-  }
-  .pipe .flow {
-    position: absolute; inset: 0;
-    background: linear-gradient(90deg, transparent 0%, #38bdf8 50%, transparent 100%);
-    background-size: 60px 100%;
-    animation: flow 1s linear infinite;
-  }
-  .pipe.closed { filter: brightness(.45); }
-  .pipe.closed .flow { animation-play-state: paused; opacity: 0; }
-  @keyframes flow { from { background-position-x: 0; } to { background-position-x: 60px; } }
-  .conveyor {
-    position: absolute; left: 330px; top: 220px; width: 220px; height: 34px;
-    background: #334155; border-radius: 6px; overflow: hidden;
-    transform: rotateZ(-45deg);
-  }
-  .conveyor .belt {
-    position: absolute; inset: 0;
-    background-image: radial-gradient(circle, #fbbf24 5px, transparent 6px);
-    background-size: 28px 100%; background-repeat: repeat-x;
-    animation: belt 0.8s linear infinite;
-  }
-  .conveyor.stopped .belt { animation-play-state: paused; }
-  @keyframes belt { from { background-position-x: 0; } to { background-position-x: 28px; } }
+  .item { position: absolute; transform: rotateZ(-45deg) rotateX(-55deg); transform-origin: 50% 100%; }
+  .flat { position: absolute; transform: rotateZ(-45deg); }
+  .item svg, .flat svg { display: block; width: 100%; height: 100%; }
+  #pipe.closed { filter: brightness(.45); }
+  #pipe.closed .flowline { animation-play-state: paused; opacity: 0; }
+  .flowline { animation: dashmove .7s linear infinite; }
+  @keyframes dashmove { to { stroke-dashoffset: -22; } }
+  #valve .wheel { transform-box: fill-box; transform-origin: center; transition: transform .6s ease; }
+  #valve.closed .wheel { transform: rotate(45deg); }
+  #valve.closed .rim, #valve.closed .spoke { stroke: #64748b; }
+  #valve.closed .hub { fill: #475569; }
+  #valve.closed .ind { fill: #ef4444; }
+  #valve .stem { transition: transform .6s ease; }
+  #valve.closed .stem { transform: translateY(4px); }
+  .roller { animation: spin 1s linear infinite; transform-box: fill-box; transform-origin: center; }
+  .fan { animation: spin 4s linear infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .cup { animation: cupmove 6s linear infinite; }
+  .cup.d1 { animation-delay: -1.5s; } .cup.d2 { animation-delay: -3s; } .cup.d3 { animation-delay: -4.5s; }
+  @keyframes cupmove { from { transform: translateX(0); } to { transform: translateX(260px); } }
+  #conveyor.stopped .roller, #conveyor.stopped .cup { animation-play-state: paused; }
   .panel { display: flex; gap: 12px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
   .card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 12px 16px; min-width: 180px; }
   .card h2 { font-size: 13px; margin: 0 0 6px; color: #94a3b8; }
@@ -66,10 +51,239 @@
 Click the valve to open/close it — pipe flow follows the valve. Click the conveyor to run/stop it.</p>
 
 <div class="floor">
-  <div class="tank t1">F-101</div>
-  <div class="pipe" id="pipe"><div class="flow"></div></div>
-  <div class="tank t2">F-102</div>
-  <div class="conveyor" id="conveyor"><div class="belt"></div></div>
+  <!-- pipe (flat strip on the floor) -->
+  <div class="flat" id="pipe" style="left:69px; top:93px; width:210px; height:34px;">
+    <svg viewBox="0 0 210 34">
+      <defs>
+        <linearGradient id="pipeSteel" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#d7dee4"/><stop offset=".5" stop-color="#8b9aa8"/><stop offset="1" stop-color="#5f6f7d"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="7" width="210" height="20" rx="10" fill="url(#pipeSteel)"/>
+      <rect x="4" y="10" width="202" height="5" rx="2" fill="#ffffff" opacity=".35"/>
+      <rect x="30" y="3" width="6" height="28" fill="#5f6f7d"/>
+      <rect x="110" y="3" width="6" height="28" fill="#5f6f7d"/>
+      <rect x="180" y="3" width="6" height="28" fill="#5f6f7d"/>
+      <line class="flowline" x1="6" y1="17" x2="204" y2="17" stroke="#38bdf8" stroke-width="6" stroke-dasharray="12 10"/>
+    </svg>
+  </div>
+
+  <!-- fermentation tank F-101 -->
+  <div class="item" style="left:30px; top:0; width:120px; height:170px;">
+    <svg viewBox="0 0 120 170">
+      <defs>
+        <linearGradient id="t1Body" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#f2f5f7"/><stop offset=".28" stop-color="#c7d0d8"/><stop offset=".55" stop-color="#8b9aa8"/><stop offset=".8" stop-color="#5f6f7d"/><stop offset="1" stop-color="#aeb9c4"/>
+        </linearGradient>
+        <linearGradient id="t1Lid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f4f7f9"/><stop offset="1" stop-color="#aeb9c4"/>
+        </linearGradient>
+        <linearGradient id="t1Steel" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#d7dee4"/><stop offset=".5" stop-color="#8b9aa8"/><stop offset="1" stop-color="#5f6f7d"/>
+        </linearGradient>
+        <clipPath id="t1Clip"><rect x="18" y="34" width="84" height="118" rx="10"/></clipPath>
+      </defs>
+      <ellipse cx="60" cy="162" rx="48" ry="6" fill="#000000" opacity=".35"/>
+      <rect x="30" y="150" width="8" height="12" fill="#4b5a68"/>
+      <rect x="82" y="150" width="8" height="12" fill="#4b5a68"/>
+      <rect x="55" y="152" width="10" height="18" fill="url(#t1Steel)"/>
+      <rect x="50" y="160" width="20" height="4" fill="#54636f"/>
+      <rect x="18" y="34" width="84" height="118" rx="10" fill="url(#t1Body)" stroke="#54636f"/>
+      <rect x="54" y="14" width="12" height="12" fill="url(#t1Steel)"/>
+      <ellipse cx="60" cy="34" rx="42" ry="10" fill="url(#t1Lid)" stroke="#7d93a8" stroke-width=".8"/>
+      <ellipse cx="46" cy="31" rx="20" ry="3.5" fill="#ffffff" opacity=".6"/>
+      <ellipse cx="60" cy="14" rx="9" ry="3.5" fill="#c7d0d8" stroke="#8b9aa8" stroke-width=".8"/>
+      <rect x="4" y="26" width="18" height="9" fill="url(#t1Steel)"/>
+      <g clip-path="url(#t1Clip)">
+        <rect x="30" y="42" width="12" height="102" fill="#ffffff" opacity=".28"/>
+        <rect x="86" y="42" width="5" height="102" fill="#ffffff" opacity=".12"/>
+        <rect x="18" y="72" width="84" height="3" fill="#000000" opacity=".1"/>
+        <rect x="18" y="108" width="84" height="3" fill="#000000" opacity=".1"/>
+      </g>
+      <rect x="104" y="58" width="8" height="66" rx="4" fill="#16213a"/>
+      <rect x="106" y="82" width="4" height="40" fill="#38bdf8"/>
+      <line x1="104" y1="70" x2="112" y2="70" stroke="#94a3b8" stroke-width="1"/>
+      <line x1="104" y1="94" x2="112" y2="94" stroke="#94a3b8" stroke-width="1"/>
+      <line x1="104" y1="118" x2="112" y2="118" stroke="#94a3b8" stroke-width="1"/>
+      <rect x="32" y="88" width="56" height="22" fill="#f1f5f9" stroke="#cbd5e1"/>
+      <text x="60" y="103" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">F-101</text>
+    </svg>
+  </div>
+
+  <!-- fermentation tank F-102 -->
+  <div class="item" style="left:140px; top:-110px; width:120px; height:170px;">
+    <svg viewBox="0 0 120 170">
+      <defs>
+        <linearGradient id="t2Body" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#f2f5f7"/><stop offset=".28" stop-color="#c7d0d8"/><stop offset=".55" stop-color="#8b9aa8"/><stop offset=".8" stop-color="#5f6f7d"/><stop offset="1" stop-color="#aeb9c4"/>
+        </linearGradient>
+        <linearGradient id="t2Lid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f4f7f9"/><stop offset="1" stop-color="#aeb9c4"/>
+        </linearGradient>
+        <linearGradient id="t2Steel" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#d7dee4"/><stop offset=".5" stop-color="#8b9aa8"/><stop offset="1" stop-color="#5f6f7d"/>
+        </linearGradient>
+        <clipPath id="t2Clip"><rect x="18" y="34" width="84" height="118" rx="10"/></clipPath>
+      </defs>
+      <ellipse cx="60" cy="162" rx="48" ry="6" fill="#000000" opacity=".35"/>
+      <rect x="30" y="150" width="8" height="12" fill="#4b5a68"/>
+      <rect x="82" y="150" width="8" height="12" fill="#4b5a68"/>
+      <rect x="55" y="152" width="10" height="18" fill="url(#t2Steel)"/>
+      <rect x="50" y="160" width="20" height="4" fill="#54636f"/>
+      <rect x="18" y="34" width="84" height="118" rx="10" fill="url(#t2Body)" stroke="#54636f"/>
+      <rect x="54" y="14" width="12" height="12" fill="url(#t2Steel)"/>
+      <ellipse cx="60" cy="34" rx="42" ry="10" fill="url(#t2Lid)" stroke="#7d93a8" stroke-width=".8"/>
+      <ellipse cx="46" cy="31" rx="20" ry="3.5" fill="#ffffff" opacity=".6"/>
+      <ellipse cx="60" cy="14" rx="9" ry="3.5" fill="#c7d0d8" stroke="#8b9aa8" stroke-width=".8"/>
+      <rect x="4" y="26" width="18" height="9" fill="url(#t2Steel)"/>
+      <g clip-path="url(#t2Clip)">
+        <rect x="30" y="42" width="12" height="102" fill="#ffffff" opacity=".28"/>
+        <rect x="86" y="42" width="5" height="102" fill="#ffffff" opacity=".12"/>
+        <rect x="18" y="72" width="84" height="3" fill="#000000" opacity=".1"/>
+        <rect x="18" y="108" width="84" height="3" fill="#000000" opacity=".1"/>
+      </g>
+      <rect x="104" y="58" width="8" height="66" rx="4" fill="#16213a"/>
+      <rect x="106" y="82" width="4" height="40" fill="#38bdf8"/>
+      <line x1="104" y1="70" x2="112" y2="70" stroke="#94a3b8" stroke-width="1"/>
+      <line x1="104" y1="94" x2="112" y2="94" stroke="#94a3b8" stroke-width="1"/>
+      <line x1="104" y1="118" x2="112" y2="118" stroke="#94a3b8" stroke-width="1"/>
+      <rect x="32" y="88" width="56" height="22" fill="#f1f5f9" stroke="#cbd5e1"/>
+      <text x="60" y="103" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">F-102</text>
+    </svg>
+  </div>
+
+  <!-- on/off valve V-601 -->
+  <div class="item" id="valve" style="left:105px; top:19px; width:100px; height:132px;">
+    <svg viewBox="0 0 100 132">
+      <defs>
+        <linearGradient id="vSteel" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#d7dee4"/><stop offset=".5" stop-color="#8b9aa8"/><stop offset="1" stop-color="#5f6f7d"/>
+        </linearGradient>
+        <radialGradient id="vBody" cx=".38" cy=".35" r=".75">
+          <stop offset="0" stop-color="#eef2f5"/><stop offset=".55" stop-color="#9fb0bd"/><stop offset="1" stop-color="#5f6f7d"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="50" cy="128" rx="42" ry="4" fill="#000000" opacity=".35"/>
+      <rect x="0" y="116" width="100" height="14" fill="url(#vSteel)"/>
+      <rect x="14" y="112" width="6" height="22" fill="#5f6f7d"/>
+      <rect x="80" y="112" width="6" height="22" fill="#5f6f7d"/>
+      <circle cx="50" cy="123" r="16" fill="url(#vBody)" stroke="#54636f"/>
+      <circle cx="44" cy="117" r="5" fill="#ffffff" opacity=".35"/>
+      <path d="M38 112 L62 112 L57 84 L43 84 Z" fill="#8b9aa8" stroke="#54636f"/>
+      <rect x="36" y="80" width="28" height="6" fill="#6b7c8a"/>
+      <rect class="stem" x="47" y="52" width="6" height="30" fill="#94a3b8" stroke="#64748b"/>
+      <g class="wheel">
+        <circle class="rim" cx="50" cy="40" r="16" fill="none" stroke="#dc2626" stroke-width="5"/>
+        <line class="spoke" x1="50" y1="40" x2="50" y2="24" stroke="#dc2626" stroke-width="3"/>
+        <line class="spoke" x1="50" y1="40" x2="50" y2="56" stroke="#dc2626" stroke-width="3"/>
+        <line class="spoke" x1="50" y1="40" x2="34" y2="40" stroke="#dc2626" stroke-width="3"/>
+        <line class="spoke" x1="50" y1="40" x2="66" y2="40" stroke="#dc2626" stroke-width="3"/>
+        <circle class="hub" cx="50" cy="40" r="5" fill="#991b1b"/>
+      </g>
+      <circle class="ind" cx="84" cy="16" r="6" fill="#22c55e" stroke="#14532d" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <!-- cold storage LK-401 -->
+  <div class="item" style="left:400px; top:0; width:180px; height:160px;">
+    <svg viewBox="0 0 180 160">
+      <defs>
+        <linearGradient id="lkBody" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e8f0f6"/><stop offset=".55" stop-color="#b9c9d6"/><stop offset="1" stop-color="#8fa5b5"/>
+        </linearGradient>
+        <linearGradient id="lkDoor" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#d5e2ea"/><stop offset="1" stop-color="#a9bcc9"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="90" cy="152" rx="75" ry="6" fill="#000000" opacity=".35"/>
+      <rect x="12" y="18" width="156" height="128" rx="6" fill="url(#lkBody)" stroke="#7d93a8"/>
+      <rect x="14" y="19" width="152" height="5" rx="2" fill="#ffffff" opacity=".3"/>
+      <rect x="26" y="38" width="64" height="108" fill="url(#lkDoor)" stroke="#7d93a8"/>
+      <rect x="26" y="50" width="4" height="10" fill="#64748b"/>
+      <rect x="26" y="120" width="4" height="10" fill="#64748b"/>
+      <rect x="80" y="82" width="5" height="22" rx="2" fill="#475569"/>
+      <g stroke="#38bdf8" stroke-width="2" stroke-linecap="round">
+        <line x1="58" y1="54" x2="58" y2="74"/>
+        <line x1="50" y1="59" x2="66" y2="69"/>
+        <line x1="50" y1="69" x2="66" y2="59"/>
+      </g>
+      <circle cx="58" cy="64" r="2" fill="#38bdf8"/>
+      <rect x="100" y="44" width="58" height="30" rx="3" fill="#0f172a"/>
+      <text x="129" y="65" font-size="15" font-weight="700" font-family="monospace" fill="#4ade80" text-anchor="middle">4.0 °C</text>
+      <rect x="104" y="82" width="50" height="2.5" fill="#64748b"/>
+      <rect x="104" y="88" width="50" height="2.5" fill="#64748b"/>
+      <text x="129" y="104" font-size="10" fill="#475569" text-anchor="middle">RANGE 2–6 °C</text>
+      <g class="fan" transform="translate(140,128)">
+        <circle r="12" fill="#334155" stroke="#475569"/>
+        <path d="M0 0 L0 -9 M0 0 L7.8 4.5 M0 0 L-7.8 4.5" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <circle r="3" fill="#64748b"/>
+      </g>
+      <circle cx="106" cy="118" r="4" fill="#22c55e"/>
+      <text x="116" y="122" font-size="9" fill="#166534">NORMAL</text>
+      <rect x="12" y="146" width="156" height="6" fill="#64748b"/>
+    </svg>
+  </div>
+
+  <!-- conveyor CV-301 -->
+  <div class="item" id="conveyor" style="left:370px; top:230px; width:260px; height:90px;">
+    <svg viewBox="0 0 260 90">
+      <defs>
+        <linearGradient id="cvSteel" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#d7dee4"/><stop offset=".5" stop-color="#8b9aa8"/><stop offset="1" stop-color="#5f6f7d"/>
+        </linearGradient>
+        <linearGradient id="cvBelt" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3b4a5f"/><stop offset="1" stop-color="#2c3a4d"/>
+        </linearGradient>
+        <radialGradient id="cvRoller" cx=".38" cy=".35" r=".8">
+          <stop offset="0" stop-color="#e2e8f0"/><stop offset=".6" stop-color="#94a3b8"/><stop offset="1" stop-color="#64748b"/>
+        </radialGradient>
+        <clipPath id="cvClip"><rect x="8" y="0" width="244" height="36"/></clipPath>
+      </defs>
+      <ellipse cx="130" cy="84" rx="120" ry="5" fill="#000000" opacity=".35"/>
+      <rect x="20" y="58" width="8" height="22" fill="#4b5a68"/>
+      <rect x="120" y="58" width="8" height="22" fill="#4b5a68"/>
+      <rect x="230" y="58" width="8" height="22" fill="#4b5a68"/>
+      <rect x="18" y="78" width="12" height="4" fill="#334155"/>
+      <rect x="118" y="78" width="12" height="4" fill="#334155"/>
+      <rect x="228" y="78" width="12" height="4" fill="#334155"/>
+      <rect x="6" y="46" width="248" height="12" fill="url(#cvSteel)"/>
+      <rect x="6" y="34" width="248" height="14" fill="url(#cvBelt)"/>
+      <g class="roller"><circle cx="24" cy="41" r="7" fill="url(#cvRoller)" stroke="#475569" stroke-width=".8"/><line x1="24" y1="41" x2="24" y2="34" stroke="#475569" stroke-width="1.5"/></g>
+      <g class="roller"><circle cx="54" cy="41" r="7" fill="url(#cvRoller)" stroke="#475569" stroke-width=".8"/><line x1="54" y1="41" x2="54" y2="34" stroke="#475569" stroke-width="1.5"/></g>
+      <g class="roller"><circle cx="84" cy="41" r="7" fill="url(#cvRoller)" stroke="#475569" stroke-width=".8"/><line x1="84" y1="41" x2="84" y2="34" stroke="#475569" stroke-width="1.5"/></g>
+      <g class="roller"><circle cx="114" cy="41" r="7" fill="url(#cvRoller)" stroke="#475569" stroke-width=".8"/><line x1="114" y1="41" x2="114" y2="34" stroke="#475569" stroke-width="1.5"/></g>
+      <g class="roller"><circle cx="144" cy="41" r="7" fill="url(#cvRoller)" stroke="#475569" stroke-width=".8"/><line x1="144" y1="41" x2="144" y2="34" stroke="#475569" stroke-width="1.5"/></g>
+      <g class="roller"><circle cx="174" cy="41" r="7" fill="url(#cvRoller)" stroke="#475569" stroke-width=".8"/><line x1="174" y1="41" x2="174" y2="34" stroke="#475569" stroke-width="1.5"/></g>
+      <g class="roller"><circle cx="204" cy="41" r="7" fill="url(#cvRoller)" stroke="#475569" stroke-width=".8"/><line x1="204" y1="41" x2="204" y2="34" stroke="#475569" stroke-width="1.5"/></g>
+      <g class="roller"><circle cx="234" cy="41" r="7" fill="url(#cvRoller)" stroke="#475569" stroke-width=".8"/><line x1="234" y1="41" x2="234" y2="34" stroke="#475569" stroke-width="1.5"/></g>
+      <g clip-path="url(#cvClip)">
+        <g transform="translate(0,12)"><g class="cup">
+          <path d="M4 22 L16 22 L14 4 L6 4 Z" fill="#f8fafc" stroke="#cbd5e1"/>
+          <rect x="3" y="0" width="14" height="5" rx="2" fill="#d97706"/>
+          <rect x="5" y="10" width="10" height="6" fill="#38bdf8"/>
+        </g></g>
+        <g transform="translate(65,12)"><g class="cup d1">
+          <path d="M4 22 L16 22 L14 4 L6 4 Z" fill="#f8fafc" stroke="#cbd5e1"/>
+          <rect x="3" y="0" width="14" height="5" rx="2" fill="#d97706"/>
+          <rect x="5" y="10" width="10" height="6" fill="#38bdf8"/>
+        </g></g>
+        <g transform="translate(130,12)"><g class="cup d2">
+          <path d="M4 22 L16 22 L14 4 L6 4 Z" fill="#f8fafc" stroke="#cbd5e1"/>
+          <rect x="3" y="0" width="14" height="5" rx="2" fill="#d97706"/>
+          <rect x="5" y="10" width="10" height="6" fill="#38bdf8"/>
+        </g></g>
+        <g transform="translate(195,12)"><g class="cup d3">
+          <path d="M4 22 L16 22 L14 4 L6 4 Z" fill="#f8fafc" stroke="#cbd5e1"/>
+          <rect x="3" y="0" width="14" height="5" rx="2" fill="#d97706"/>
+          <rect x="5" y="10" width="10" height="6" fill="#38bdf8"/>
+        </g></g>
+      </g>
+      <rect x="228" y="14" width="22" height="20" fill="#d97706" stroke="#92400e"/>
+      <line x1="239" y1="14" x2="239" y2="34" stroke="#92400e" stroke-width="1"/>
+      <rect x="16" y="0" width="30" height="8" fill="#64748b"/>
+      <path d="M24 8 L40 8 L37 18 L27 18 Z" fill="#475569"/>
+    </svg>
+  </div>
 </div>
 
 <div class="panel">
@@ -93,6 +307,7 @@ Click the valve to open/close it — pipe flow follows the valve. Click the conv
 <script>
   var valveOpen = true, convRunning = true;
   var pipe = document.getElementById('pipe');
+  var valve = document.getElementById('valve');
   var valveState = document.getElementById('valveState');
   var valveBtn = document.getElementById('valveBtn');
   var conveyor = document.getElementById('conveyor');
@@ -102,6 +317,7 @@ Click the valve to open/close it — pipe flow follows the valve. Click the conv
   valveBtn.addEventListener('click', function () {
     valveOpen = !valveOpen;
     pipe.classList.toggle('closed', !valveOpen);
+    valve.classList.toggle('closed', !valveOpen);
     valveState.textContent = valveOpen ? 'OPEN' : 'CLOSED';
     valveBtn.textContent = valveOpen ? 'Close valve' : 'Open valve';
   });
