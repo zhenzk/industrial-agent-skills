@@ -95,9 +95,13 @@
   .stage { flex: 1 1 660px; min-width: 0; }
   .rail button { width: 100%; }
   /* ---- alarms: ISA-18.2 priority is text + shape, never colour alone ---- */
-  .alarm-banner { margin: 0 0 12px; padding: 10px 12px; border: 1px solid #f59e0b;
+  /* Sticky: the banner stays at the top of the viewport while scrolling, so
+     the highest-priority unacknowledged alarm is always visible (ISA-18.2).
+     z-index 30 keeps it below the faceplate backdrop (40) and card (50). */
+  .alarm-banner { position: sticky; top: 8px; z-index: 30;
+    margin: 0 0 12px; padding: 10px 12px; border: 1px solid #f59e0b;
     border-left: 8px solid #f59e0b; background: rgba(245,158,11,.12); color: #fde68a;
-    font-size: 13px; font-weight: 700; }
+    font-size: 13px; font-weight: 700; box-shadow: 0 4px 14px rgba(2,6,23,.5); }
   .alarm-banner.p1 { border-color: #ef4444; border-left-color: #ef4444; background: rgba(239,68,68,.16); color: #fecaca; }
   .alarm-banner.p2 { border-color: #f97316; border-left-color: #f97316; background: rgba(249,115,22,.14); color: #fed7aa; }
   .alarm-banner.p3 { border-color: #f59e0b; border-left-color: #f59e0b; }
@@ -222,6 +226,19 @@
   body.hpm .fp-set { color: #4b5563; }
   body.hpm .fp-alarms { color: #92400e; }
   body.hpm .fp-close { border-color: #4b5563; color: #374151; }
+  /* ---- narrow screens: banner and layout stay inside the viewport ---- */
+  @media (max-width: 720px) {
+    body { padding: 10px; }
+    .topbar { grid-template-columns: 1fr; gap: 6px; }
+    .topbar .title { font-size: 17px; white-space: normal; }
+    .topbar .side { text-align: center; }
+    .topbar .side.right { text-align: center; }
+    .topbtns { justify-content: center; }
+    .stage { overflow: hidden; }
+    .floor { transform: rotateX(55deg) rotateZ(45deg) scale(.48); margin: 20px auto 0; }
+    .rail.left, .rail.right { flex: 1 1 100%; }
+    .faceplate { right: 8px; left: 8px; width: auto; }
+  }
 </style>
 </head>
 <body>
@@ -239,9 +256,11 @@
   cold store (or a device panel title) to open its detail card. Use the top-right
   buttons to switch to high-performance mode (ISA-101: grey base, colour only for
   abnormal) or to simulate a link drop (values freeze and show stale). The
-  alarm banner always shows the highest-priority unacknowledged alarm;
-  priorities are P1–P4 text badges (never colour alone), with first-up and
-  30-minute shelving in the alarm list.</p>
+  alarm banner is sticky at the top of the viewport and always shows the
+  highest-priority unacknowledged alarm; priorities are P1–P4 text badges
+  (never colour alone), with first-up and 30-minute shelving in the alarm
+  list — shelved alarms show a live countdown and return automatically
+  when the 30 minutes are up.</p>
 
   <div id="alarmBanner" class="alarm-banner" role="alert" aria-live="polite">告警横幅：加载中</div>
 
@@ -781,6 +800,7 @@
 
   function tick() {
     clockEl.textContent = clockStr(new Date());
+    checkShelveExpiry(); // shelving countdown runs even while the link is down
     if (S.linkDown) return; // link down: values freeze, stale badge stays on
     S.f101Temp = clamp(S.f101Temp + (Math.random() - 0.5) * 0.2, 35, 50);
     S.f101Level = clamp(S.f101Level + Math.round((Math.random() - 0.5) * 2), 0, 100);
@@ -801,13 +821,17 @@
   // Priority is response urgency (consequence + time available), shown as
   // P1-P4 text badges so colour is never the only cue.
   var PRIORITY_RANK = { P1: 1, P2: 2, P3: 3, P4: 4 };
+  // Shelving (ISA-18.2): a shelved alarm stays out of the active list for a
+  // fixed period, then returns automatically. The remaining time is shown on
+  // the alarm row and counts down on the 2 s data-bus tick.
+  var SHELVE_MS = 30 * 60 * 1000;
   var ALARMS = [
     { id: 'a1', t: '20:02', dev: 'V-601', priority: 'P3', level: '中', text: 'V-601 开度反馈延迟',
       consequence: '阀位状态不可信，可能误判通断', response: '30 分钟内',
-      action: '建议：检查阀位反馈回路，确认后复位。', firstUp: false, acked: false, shelved: false },
+      action: '建议：检查阀位反馈回路，确认后复位。', firstUp: false, acked: false, shelved: false, shelvedUntil: 0 },
     { id: 'a2', t: '19:47', dev: 'CV-301', priority: 'P2', level: '高', text: 'CV-301 电机电流偏高',
       consequence: '输送线跳停，批次延误', response: '10 分钟内',
-      action: '建议：降速运行，检查减速机润滑。', firstUp: true, acked: false, shelved: false }
+      action: '建议：降速运行，检查减速机润滑。', firstUp: true, acked: false, shelved: false, shelvedUntil: 0 }
   ];
   function alarmRank(a) { return PRIORITY_RANK[a.priority] || 99; }
   function sortedAlarms() {
@@ -832,7 +856,7 @@
     if (!active.length) {
       alarmBanner.className = 'alarm-banner none';
       alarmBanner.textContent = '告警横幅：无未确认活动告警' +
-        (shelved ? ' · 已搁置 ' + shelved + ' 条（30 分钟，mock）' : '');
+        (shelved ? ' · 已搁置 ' + shelved + ' 条（30 分钟到期自动恢复，mock）' : '');
       return;
     }
     var a = active[0];
@@ -846,8 +870,40 @@
     renderAlarms();
   }
   function shelveAlarm(id) {
-    ALARMS.forEach(function (a) { if (a.id === id && !a.acked) a.shelved = !a.shelved; });
+    ALARMS.forEach(function (a) {
+      if (a.id === id && !a.acked) {
+        a.shelved = !a.shelved;
+        a.shelvedUntil = a.shelved ? Date.now() + SHELVE_MS : 0;
+      }
+    });
     renderAlarms();
+  }
+  function fmtRemaining(ms) {
+    var s = Math.max(0, Math.round(ms / 1000));
+    var mm = Math.floor(s / 60), ss = s % 60;
+    return (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
+  }
+  function alarmMetaText(a) {
+    return '后果：' + a.consequence + ' · 响应：' + a.response +
+      (a.shelved ? ' · 已搁置 · 剩余 ' + fmtRemaining(a.shelvedUntil - Date.now()) +
+        '（30 分钟到期自动恢复，mock）' : '');
+  }
+  // Runs on every 2 s tick (even while the mock link is down): restore any
+  // shelved alarm whose 30 minutes are up, otherwise refresh the countdown.
+  function checkShelveExpiry() {
+    var changed = false;
+    ALARMS.forEach(function (a) {
+      if (a.shelved && a.shelvedUntil && Date.now() >= a.shelvedUntil) {
+        a.shelved = false; a.shelvedUntil = 0; changed = true;
+      }
+    });
+    if (changed) { renderAlarms(); return; }
+    ALARMS.forEach(function (a) {
+      if (a.shelved) {
+        var m = document.getElementById('meta-' + a.id);
+        if (m) m.textContent = alarmMetaText(a);
+      }
+    });
   }
   function renderAlarms() {
     alarmList.innerHTML = '';
@@ -878,9 +934,9 @@
       head.appendChild(shelveBtn);
       row.appendChild(head);
       var meta = document.createElement('div');
+      meta.setAttribute('id', 'meta-' + a.id);
       meta.className = 'meta';
-      meta.textContent = '后果：' + a.consequence + ' · 响应：' + a.response +
-        (a.shelved ? ' · 已搁置 30 分钟（mock）' : '');
+      meta.textContent = alarmMetaText(a);
       row.appendChild(meta);
       var act = document.createElement('div');
       act.className = 'act';
@@ -995,7 +1051,7 @@
   updateAll();
   clockEl.textContent = clockStr(new Date());
   setInterval(tick, 2000);
-  window.__demo = { state: S, history: H, tick: tick, alarms: ALARMS, version: '0.1.6' };
+  window.__demo = { state: S, history: H, tick: tick, alarms: ALARMS, shelveMs: SHELVE_MS, version: '0.1.7' };
 </script>
 </body>
 </html>

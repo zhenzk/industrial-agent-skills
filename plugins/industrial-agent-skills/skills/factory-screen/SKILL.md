@@ -136,7 +136,11 @@ OPENING/CLOSING intermediate state of about 1 s.
 v0.1.6 adds ISA-18.2 alarm presentation: an always-visible banner for the
 highest-priority unacknowledged alarm, P1–P4 text badges with consequence
 and response deadline, first-up marking, visible 30-minute shelving, and
-44 px touch targets on the main controls.
+44 px touch targets on the main controls. v0.1.7 makes the banner sticky
+(it stays at the viewport top while scrolling), gives shelving a real
+expiry — the row shows a live countdown and the alarm returns automatically
+after 30 minutes — and publishes the demo on GitHub Pages:
+<https://zhenzk.github.io/industrial-agent-skills/>
 
 For the full build sequence — 2.5D steps plus the seven-step Blender +
 Three.js workflow for a real 3D dashboard — see

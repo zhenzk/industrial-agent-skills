@@ -5,7 +5,11 @@ Build steps (2.5D + 3D Blender/Three.js workflow): see
 
 ## Run
 
-Open `index.html` in any browser. No build step, no dependencies.
+Live demo: <https://zhenzk.github.io/industrial-agent-skills/>
+
+Or open `index.html` in any browser. No build step, no dependencies.
+
+![factory-screen demo — sticky ISA-18.2 alarm banner, shelving countdown](screenshot.png)
 
 - Click **Close valve** in the V-601 panel (right rail) — the valve first
   shows CLOSING for about 1 s (handwheel turns, stem drops), then settles
@@ -66,6 +70,25 @@ drift slowly, keeping bars, trend, table and any open detail card in sync.
   card); all v0.1.4 behaviour is unchanged.
 
 ## Verification (recorded 2026-12-10)
+
+### v0.1.7 (2026-12-10) — sticky banner, shelving expiry, live demo
+
+- The alarm banner is now `position: sticky` (stays at the viewport top
+  while scrolling; z-index below the faceplate). Shelving records a
+  `shelvedUntil` timestamp: the alarm row shows a live countdown
+  （已搁置 · 剩余 mm:ss） and the alarm returns automatically when the
+  30 minutes expire (checked on the 2 s tick, even while the mock link is
+  down). A narrow-screen media query (≤720 px) stacks the topbar, scales
+  the floor and keeps everything inside the viewport.
+- The demo is published on GitHub Pages:
+  <https://zhenzk.github.io/industrial-agent-skills/>
+- `example/test-dom.js` — **63 assertions, all passed** (new: sticky banner
+  rule, remaining-time text, 30-minute expiry set, expiry auto-restores).
+- Rendering checked from a real headless Chromium render (Electron under
+  Xvfb): banner sticks at top:8 px after scrolling 700 px; shelved row
+  shows the countdown; 375 px viewport has zero horizontal overflow after
+  the media query (477 px before). Screenshot committed as
+  `screenshot.png`. Not checked in a human's desktop browser.
 
 ### v0.1.6 (2026-12-10) — ISA-18.2 alarm presentation
 

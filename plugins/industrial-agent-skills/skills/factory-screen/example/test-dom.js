@@ -35,6 +35,7 @@ check('no external script src', !/<script[^>]+src=/.test(html));
 check('viewport meta present',
   /<meta name="viewport" content="width=device-width, initial-scale=1">/.test(html));
 check('touch targets use 44px minimum height', /min-height: 44px/.test(html));
+check('alarm banner is sticky', /\.alarm-banner \{[^}]*position: sticky/.test(html));
 
 // ---------- minimal DOM stub ----------
 const registry = {};
@@ -168,6 +169,20 @@ check('trend polyline has 30 points',
 check('clock ticks to real time format',
   runTick() === undefined && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} · mock$/.test($('clockEl').textContent),
   $('clockEl').textContent);
+$('shelve-a2').click();
+check('shelved row shows remaining shelve time',
+  /已搁置 · 剩余 \d{2}:\d{2}/.test($('alarm-a2').children[1].textContent),
+  $('alarm-a2').children[1].textContent);
+check('shelving sets a 30-minute expiry',
+  sandbox.__demo.alarms[1].shelvedUntil > Date.now() + 29 * 60 * 1000 &&
+  sandbox.__demo.shelveMs === 30 * 60 * 1000,
+  String(sandbox.__demo.alarms[1].shelvedUntil));
+sandbox.__demo.alarms[1].shelvedUntil = Date.now() - 1; // simulate the 30 minutes passing
+runTick();
+check('shelve expiry auto-restores the alarm',
+  $('kpiAlarms').textContent === '2' && !$('alarm-a2').classList.contains('shelved') &&
+  $('alarmBanner').textContent.includes('P2'),
+  $('kpiAlarms').textContent + ' / ' + $('alarmBanner').textContent);
 
 // valve: intermediate state, then settled state (old 14 assertions, adapted)
 $('valveBtn').click();

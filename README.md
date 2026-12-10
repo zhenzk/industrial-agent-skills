@@ -8,6 +8,12 @@ wrong thresholds, wrong register addresses).
 > repo is synthetic **mock data**, clearly labelled as such. No real production
 > data, no client names, no brand names.
 
+**Live demo:** the factory-screen 2.5D dashboard runs in your browser at
+<https://zhenzk.github.io/industrial-agent-skills/> (mock data, single HTML
+file, no build step).
+
+![factory-screen demo — ISA-18.2 alarm banner and shelving countdown](plugins/industrial-agent-skills/skills/factory-screen/example/screenshot.png)
+
 ## Skills
 
 | Skill | What it teaches the agent |
@@ -53,7 +59,7 @@ seven-step Blender/Three.js workflow for a real 3D dashboard) are in
 ## Tests and CI
 
 Every push runs `.github/workflows/ci.yml`: syntax checks, the
-factory-screen headless DOM test (`example/test-dom.js`, 59 assertions),
+factory-screen headless DOM test (`example/test-dom.js`, 63 assertions),
 the three JS examples in mock mode, and SKILL.md frontmatter validation.
 
 Whether the skills actually change agent behaviour is measured by hand,
@@ -62,11 +68,13 @@ comparison plan (three scenarios, fixed checklists).
 
 ## Verification status
 
-Honest limits, current as of v0.1.6:
+Honest limits, current as of v0.1.7:
 
-- The 2.5D demo's visual rendering was checked headlessly only (DOM stub);
-  real-browser rendering needs a human look. No real screenshot is committed
-  yet — a screenshot from a real browser render is still pending.
+- The 2.5D demo is published as a live demo (GitHub Pages) and its
+  rendering was checked from a real headless Chromium render: sticky alarm
+  banner, alarm rows with the shelving countdown, and a 375 px narrow
+  viewport (horizontal overflow found and fixed in v0.1.7). The screenshot
+  above is that render. It was not checked in a human's desktop browser.
 - The Claude Code marketplace listing was not run through
   `claude plugin validate` on a real Claude Code install (no Claude Code
   CLI on the verification machine). All four skills do pass the reference
@@ -112,6 +120,12 @@ MIT © 2026 zhenzk
 > **社区非官方项目，与任何厂商无关。** 仓库里的演示数据全部是明确标注的
 > **mock（模拟）数据**，不含真实生产数据、客户名称与品牌。
 
+**在线演示：** factory-screen 2.5D 大屏可直接在浏览器打开
+<https://zhenzk.github.io/industrial-agent-skills/>（mock 数据，单 HTML
+文件，零构建）。
+
+![factory-screen 演示：ISA-18.2 告警横幅与搁置倒计时](plugins/industrial-agent-skills/skills/factory-screen/example/screenshot.png)
+
 ## 四个 skill
 
 | Skill | 内容 |
@@ -152,17 +166,19 @@ node plugins/industrial-agent-skills/skills/modbus-map/example/validate-register
 ## 测试与 CI
 
 每次推送都会跑 `.github/workflows/ci.yml`：语法检查、2.5D 演示的无头
-DOM 测试（`example/test-dom.js`，59 项断言）、三个 JS 示例的 mock 模式、
+DOM 测试（`example/test-dom.js`，63 项断言）、三个 JS 示例的 mock 模式、
 SKILL.md frontmatter 校验。
 
 skill 是否真的改变了 agent 的产出，CI 测不出来，要手工对照测——见
 [TESTING.md](TESTING.md)（有 skill 与无 skill 的对照计划，三个场景，
 固定检查清单）。
 
-## 验证状态（截至 v0.1.6，如实记录）
+## 验证状态（截至 v0.1.7，如实记录）
 
-- 2.5D 演示只做了无头验证（DOM 桩），真实浏览器渲染需要人眼确认；
-  仓库里暂无真实截图，待补。
+- 2.5D 演示已上线 GitHub Pages 在线演示，渲染用真实无头 Chromium
+  截图核对过：吸顶告警横幅、带搁置倒计时的告警行、375 px 窄屏
+  （v0.1.7 发现横向溢出并已修复）。上方截图即该次渲染；未在真人
+  桌面浏览器里看过。
 - Claude Code 插件市场未在真实 Claude Code 上跑过
   `claude plugin validate`（验证机上没有 Claude Code CLI）；但四个
   skill 都通过了参考校验器（`skills-ref validate`，v0.1.5），CI 里也
