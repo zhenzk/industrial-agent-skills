@@ -62,9 +62,18 @@ description: Scaffold a 2.5D manufacturing dashboard — isometric layout princi
 - Drill down: clicking a device opens a detail card (faceplate) with its
   current value, setpoint, trend, and recent alarms. A screen with no
   drill-down is a poster, not a dashboard.
-- Alarms carry a level (high / medium / low), an acknowledge button, and a
-  recommended action. An alarm that only says "something is wrong" with no
-  action is noise.
+- Alarms follow ISA-18.2 presentation discipline: priority is response
+  urgency derived from consequence + time available, shown as P1–P4 text
+  badges with consequence, response deadline, recommended action and an
+  acknowledge button. Colour is never the only cue — the P-number (and a
+  shape/position cue such as a first-up tag or left bar) must still read
+  in greyscale. Keep an always-visible alarm banner showing the
+  highest-priority unacknowledged alarm; mark the first-up alarm in a
+  cascade; allow time-bound shelving only when the shelved state and its
+  expiry stay visible. An alarm that only says "something is wrong" with
+  no action is noise.
+- Interactive controls need touch-sized targets (at least 44 px tall in
+  this demo) and must not depend on hover-only affordances.
 
 ## Component checklist (one workshop screen)
 
@@ -74,7 +83,9 @@ description: Scaffold a 2.5D manufacturing dashboard — isometric layout princi
 - Valve(s) with open/closed state; conveyor with running/stopped state.
 - Cold storage panel with the correct standard (see the `cold-chain-monitor`
   skill — refrigerated storage is 2–6 °C).
-- Alarm banner: only active alarms, newest first, with acknowledge.
+- Alarm banner: always visible, shows the highest-priority
+  unacknowledged alarm first; the alarm list is sorted by priority, marks
+  first-up, and supports acknowledge plus visible, time-bound shelving.
 
 ## Editor structure
 
@@ -94,6 +105,13 @@ description: Scaffold a 2.5D manufacturing dashboard — isometric layout princi
 - **Colour always on**: if everything is green and cyan while normal, an alarm
   has nothing left to stand out with. Reserve saturated colour for abnormality
   (ISA-101); offer a high-performance grey mode.
+- **Colour-only priority**: red/amber/blue badges fail for colour-blind
+  operators and in greyscale high-performance mode. Pair every priority
+  colour with a P1–P4 text badge and a non-colour cue (first-up tag,
+  position, border weight).
+- **Invisible shelving**: suppressing an alarm without a visible shelved
+  state and expiry hides risk. Shelved alarms stay listed and counted
+  separately from unacknowledged active alarms.
 - **Flow animation that ignores state**: cups moving on a stopped line destroy trust instantly.
 - **Whole-plant screens**: unreadable at any zoom; split by workshop.
 - **Hard-coded values in the layout**: values must come from data bindings, so the
@@ -115,6 +133,11 @@ action, a mock data bus ticking every 2 s (clock runs, values drift), a
 "simulate link drop" button that freezes values and shows stale, and a valve
 OPENING/CLOSING intermediate state of about 1 s.
 
+v0.1.6 adds ISA-18.2 alarm presentation: an always-visible banner for the
+highest-priority unacknowledged alarm, P1–P4 text badges with consequence
+and response deadline, first-up marking, visible 30-minute shelving, and
+44 px touch targets on the main controls.
+
 For the full build sequence — 2.5D steps plus the seven-step Blender +
 Three.js workflow for a real 3D dashboard — see
 [`references/BUILD_STEPS.md`](references/BUILD_STEPS.md). Long reference
@@ -126,9 +149,11 @@ disclosure: metadata, then instructions, then resources on demand).
 - `index.html` was parsed with Python's `html.parser` (no unclosed tags, no
   malformed markup) — see `example/README.md`.
 - The toggle logic was exercised headlessly with a DOM stub
-  (`example/test-dom.js`, 49 assertions, all passed): valve open/closed with
+  (`example/test-dom.js`, 59 assertions, all passed): valve open/closed with
   the intermediate state, conveyor run/stopped, mode switch, detail card
-  open/close, alarm acknowledge, link drop / stale, out-of-band colouring.
+  open/close, alarm banner / priority ordering / first-up / shelving /
+  acknowledge, link drop / stale, out-of-band colouring, and the 44 px
+  touch-target rule.
 - CI (`.github/workflows/ci.yml`) runs the same checks on every push, plus
   the other three skills' examples in mock mode, frontmatter validation,
   and `skills-ref validate` for all four skills (all pass).

@@ -34,6 +34,7 @@ check('no <link> tags', !/<link[\s>]/.test(html));
 check('no external script src', !/<script[^>]+src=/.test(html));
 check('viewport meta present',
   /<meta name="viewport" content="width=device-width, initial-scale=1">/.test(html));
+check('touch targets use 44px minimum height', /min-height: 44px/.test(html));
 
 // ---------- minimal DOM stub ----------
 const registry = {};
@@ -126,6 +127,39 @@ console.log('behaviour checks:');
 check('initial valve OPEN', $('valveState').textContent === 'OPEN', $('valveState').textContent);
 check('initial conveyor RUNNING', $('convState').textContent === 'RUNNING', $('convState').textContent);
 check('initial alarm count 2', $('kpiAlarms').textContent === '2', $('kpiAlarms').textContent);
+check('alarm banner shows highest-priority first-up alarm',
+  $('alarmBanner').textContent.includes('P2') &&
+  $('alarmBanner').textContent.includes('首报') &&
+  $('alarmBanner').textContent.includes('CV-301') &&
+  $('alarmBanner').textContent.includes('未确认 2'),
+  $('alarmBanner').textContent);
+check('alarms sorted by priority (P2 row first)',
+  $('alarmList').children[0].getAttribute('id') === 'alarm-a2',
+  $('alarmList').children[0].getAttribute('id'));
+check('priority badge is text, not colour alone',
+  $('alarm-a2').children[0].innerHTML.includes('P2 高') &&
+  $('alarm-a2').children[0].innerHTML.includes('首报'),
+  $('alarm-a2').children[0].innerHTML);
+check('alarm row carries consequence and response time',
+  $('alarm-a2').children[1].textContent.includes('后果：输送线跳停') &&
+  $('alarm-a2').children[1].textContent.includes('响应：10 分钟内'),
+  $('alarm-a2').children[1].textContent);
+$('pt-valve').click();
+check('faceplate alarm carries priority and response time',
+  $('fpAlarms').innerHTML.includes('P3 中') && $('fpAlarms').innerHTML.includes('响应 30 分钟内'),
+  $('fpAlarms').innerHTML);
+$('fpClose').click();
+$('shelve-a2').click();
+check('shelving drops active alarm count to 1', $('kpiAlarms').textContent === '1',
+  $('kpiAlarms').textContent);
+check('shelved alarm row is visibly marked', $('alarm-a2').classList.contains('shelved'));
+check('banner falls through to next priority while shelved',
+  $('alarmBanner').textContent.includes('P3') && $('alarmBanner').textContent.includes('已搁置 1'),
+  $('alarmBanner').textContent);
+$('shelve-a2').click();
+check('unshelving restores active alarm count and P2 banner',
+  $('kpiAlarms').textContent === '2' && $('alarmBanner').textContent.includes('P2'),
+  $('kpiAlarms').textContent + ' / ' + $('alarmBanner').textContent);
 check('initial F-101 bar at 46.7%', $('bar-f101-temp').style.left === '46.7%',
   $('bar-f101-temp').style.left);
 check('trend polyline has 30 points',

@@ -34,7 +34,7 @@
     background: #22c55e; box-shadow: 0 0 8px #22c55e; margin-right: 6px; }
   .topbtns { margin-top: 6px; display: flex; gap: 6px; justify-content: flex-end; }
   .topbtn { background: transparent; border: 1px solid #38bdf8; color: #7dd3fc;
-    border-radius: 4px; padding: 3px 8px; font-size: 12px; cursor: pointer; margin: 0; }
+    border-radius: 4px; min-height: 44px; padding: 10px 12px; font-size: 12px; cursor: pointer; margin: 0; }
   .topbtn:hover { background: rgba(56,189,248,.15); }
   .stale-badge { display: none; background: #f59e0b; color: #1f2937; font-size: 11px;
     font-weight: 700; border-radius: 3px; padding: 1px 6px; margin-left: 6px; }
@@ -94,21 +94,34 @@
   .rail.right { flex: 0 0 240px; }
   .stage { flex: 1 1 660px; min-width: 0; }
   .rail button { width: 100%; }
-  /* ---- alarms ---- */
+  /* ---- alarms: ISA-18.2 priority is text + shape, never colour alone ---- */
+  .alarm-banner { margin: 0 0 12px; padding: 10px 12px; border: 1px solid #f59e0b;
+    border-left: 8px solid #f59e0b; background: rgba(245,158,11,.12); color: #fde68a;
+    font-size: 13px; font-weight: 700; }
+  .alarm-banner.p1 { border-color: #ef4444; border-left-color: #ef4444; background: rgba(239,68,68,.16); color: #fecaca; }
+  .alarm-banner.p2 { border-color: #f97316; border-left-color: #f97316; background: rgba(249,115,22,.14); color: #fed7aa; }
+  .alarm-banner.p3 { border-color: #f59e0b; border-left-color: #f59e0b; }
+  .alarm-banner.p4 { border-color: #38bdf8; border-left-color: #38bdf8; background: rgba(56,189,248,.10); color: #bae6fd; }
+  .alarm-banner.none { border-color: #334155; border-left-color: #64748b; background: rgba(100,116,139,.10); color: #94a3b8; }
   .alarm { font-size: 13px; color: #fbbf24; padding: 6px 0; border-bottom: 1px dashed rgba(56,189,248,.15); }
+  .alarm.first-up { border-left: 4px solid #f8fafc; padding-left: 8px; }
+  .alarm.shelved { opacity: .72; }
   .alarm:last-child { border-bottom: none; }
   .alarm .t { color: #94a3b8; font-family: ui-monospace, monospace; font-size: 12px; margin-right: 6px; }
   .alarm .lvl { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px;
     border-radius: 3px; margin-right: 6px; }
+  .first-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px;
+    border: 1px solid #f8fafc; border-radius: 3px; margin-right: 6px; color: #f8fafc; }
   .lvl-high { background: #ef4444; color: #fff; }
   .lvl-mid { background: #f59e0b; color: #1f2937; }
   .lvl-low { background: #38bdf8; color: #0f172a; }
+  .alarm .meta { display: block; font-size: 12px; color: #cbd5e1; margin-top: 3px; }
   .alarm .act { display: block; font-size: 12px; color: #94a3b8; margin-top: 3px; }
-  .ack-btn { background: none; border: 1px solid #fbbf24; color: #fbbf24; border-radius: 4px;
-    font-size: 11px; padding: 2px 8px; margin-left: 6px; cursor: pointer; width: auto; }
+  .ack-btn, .shelve-btn { background: none; border: 1px solid #fbbf24; color: #fbbf24; border-radius: 4px;
+    min-width: 44px; min-height: 44px; font-size: 11px; padding: 8px 10px; margin-left: 6px; cursor: pointer; width: auto; }
   .alarm.acked { color: #64748b; }
-  .alarm.acked .act { color: #475569; }
-  .alarm.acked .ack-btn { border-color: #475569; color: #64748b; cursor: default; }
+  .alarm.acked .act, .alarm.acked .meta { color: #475569; }
+  .alarm.acked .ack-btn, .alarm.acked .shelve-btn { border-color: #475569; color: #64748b; cursor: default; }
   /* ---- isometric floor (unchanged from v0.1.1) ---- */
   .floor {
     width: 640px; height: 360px; margin: 90px auto 60px; position: relative;
@@ -145,7 +158,7 @@
   .faceplate { position: fixed; right: 20px; top: 90px; width: 300px; z-index: 50; }
   .fp-head { display: flex; justify-content: space-between; align-items: center; }
   .fp-close { background: none; border: 1px solid #38bdf8; color: #7dd3fc; border-radius: 4px;
-    width: 24px; height: 24px; padding: 0; margin: 0; cursor: pointer; font-size: 14px; line-height: 1; }
+    width: 44px; height: 44px; padding: 0; margin: 0; cursor: pointer; font-size: 14px; line-height: 1; }
   .fp-big { font-family: ui-monospace, monospace; font-size: 22px; font-weight: 700; color: #4ade80; margin: 8px 0; }
   .fp-set { font-size: 12px; color: #94a3b8; font-weight: 400; margin-left: 8px; }
   .fp-alarms { font-size: 13px; color: #fbbf24; margin-top: 8px; }
@@ -157,7 +170,7 @@
   table.readings td:first-child, table.readings th:first-child { text-align: left; color: #94a3b8; }
   table.readings td { font-family: ui-monospace, monospace; color: #4ade80; font-weight: 700; }
   .foot { color: #64748b; font-size: 12px; margin: 12px 4px 0; }
-  button { background: #0ea5e9; color: #fff; border: none; border-radius: 6px; padding: 8px 14px; cursor: pointer; font-size: 14px; margin-top: 8px; }
+  button { background: #0ea5e9; color: #fff; border: none; border-radius: 6px; min-height: 44px; padding: 8px 14px; cursor: pointer; font-size: 14px; margin-top: 8px; }
   button:hover { background: #0284c7; }
   button:disabled { opacity: .5; cursor: default; }
   /* ---- stale (link down): values freeze and grey out ---- */
@@ -200,7 +213,10 @@
   body.hpm button { background: #6b7280; }
   body.hpm button:hover { background: #4b5563; }
   body.hpm .alarm { color: #92400e; }
-  body.hpm .alarm .t, body.hpm .alarm .act { color: #4b5563; }
+  body.hpm .alarm-banner { background: #e5e7eb; color: #7c2d12; }
+  body.hpm .alarm-banner.none { color: #4b5563; }
+  body.hpm .first-tag { border-color: #374151; color: #374151; }
+  body.hpm .alarm .t, body.hpm .alarm .act, body.hpm .alarm .meta { color: #4b5563; }
   body.hpm .alarm.acked { color: #6b7280; }
   body.hpm .fp-big { color: #1f2937; }
   body.hpm .fp-set { color: #4b5563; }
@@ -222,7 +238,12 @@
   updated by a mock data bus every 2 s. Click a tank, the valve, the conveyor or the
   cold store (or a device panel title) to open its detail card. Use the top-right
   buttons to switch to high-performance mode (ISA-101: grey base, colour only for
-  abnormal) or to simulate a link drop (values freeze and show stale).</p>
+  abnormal) or to simulate a link drop (values freeze and show stale). The
+  alarm banner always shows the highest-priority unacknowledged alarm;
+  priorities are P1–P4 text badges (never colour alone), with first-up and
+  30-minute shelving in the alarm list.</p>
+
+  <div id="alarmBanner" class="alarm-banner" role="alert" aria-live="polite">告警横幅：加载中</div>
 
   <div class="kpi-row">
     <div class="panel-box kpi"><div class="kpi-label">今日产量</div><div class="kpi-val">86.7 <span class="u">t</span></div></div>
@@ -676,6 +697,7 @@
   var modeBtn = document.getElementById('modeBtn');
   var linkBtn = document.getElementById('linkBtn');
   var kpiAlarms = document.getElementById('kpiAlarms');
+  var alarmBanner = document.getElementById('alarmBanner');
   var alarmList = document.getElementById('alarmList');
   var pipe = document.getElementById('pipe');
   var valve = document.getElementById('valve');
@@ -775,32 +797,71 @@
     updateAll();
   }
 
-  // ---- alarms: level + acknowledge + recommended action ----
+  // ---- alarms: ISA-18.2 priority, first-up, shelving, acknowledge ----
+  // Priority is response urgency (consequence + time available), shown as
+  // P1-P4 text badges so colour is never the only cue.
+  var PRIORITY_RANK = { P1: 1, P2: 2, P3: 3, P4: 4 };
   var ALARMS = [
-    { id: 'a1', t: '20:02', dev: 'V-601', level: '中', text: 'V-601 开度反馈延迟',
-      action: '建议：检查阀位反馈回路，确认后复位。', acked: false },
-    { id: 'a2', t: '19:47', dev: 'CV-301', level: '高', text: 'CV-301 电机电流偏高',
-      action: '建议：降速运行，检查减速机润滑。', acked: false }
+    { id: 'a1', t: '20:02', dev: 'V-601', priority: 'P3', level: '中', text: 'V-601 开度反馈延迟',
+      consequence: '阀位状态不可信，可能误判通断', response: '30 分钟内',
+      action: '建议：检查阀位反馈回路，确认后复位。', firstUp: false, acked: false, shelved: false },
+    { id: 'a2', t: '19:47', dev: 'CV-301', priority: 'P2', level: '高', text: 'CV-301 电机电流偏高',
+      consequence: '输送线跳停，批次延误', response: '10 分钟内',
+      action: '建议：降速运行，检查减速机润滑。', firstUp: true, acked: false, shelved: false }
   ];
+  function alarmRank(a) { return PRIORITY_RANK[a.priority] || 99; }
+  function sortedAlarms() {
+    return ALARMS.slice().sort(function (a, b) {
+      var byPriority = alarmRank(a) - alarmRank(b);
+      if (byPriority) return byPriority;
+      if (a.firstUp !== b.firstUp) return a.firstUp ? -1 : 1;
+      return a.t < b.t ? -1 : (a.t > b.t ? 1 : 0);
+    });
+  }
+  function activeAlarms() {
+    return sortedAlarms().filter(function (a) { return !a.acked && !a.shelved; });
+  }
   function updateKpi() {
-    var n = ALARMS.filter(function (a) { return !a.acked; }).length;
+    var n = activeAlarms().length;
     kpiAlarms.textContent = String(n);
     kpiAlarms.className = 'kpi-val' + (n > 0 ? ' warn' : '');
+  }
+  function renderAlarmBanner() {
+    var active = activeAlarms();
+    var shelved = ALARMS.filter(function (a) { return a.shelved && !a.acked; }).length;
+    if (!active.length) {
+      alarmBanner.className = 'alarm-banner none';
+      alarmBanner.textContent = '告警横幅：无未确认活动告警' +
+        (shelved ? ' · 已搁置 ' + shelved + ' 条（30 分钟，mock）' : '');
+      return;
+    }
+    var a = active[0];
+    alarmBanner.className = 'alarm-banner ' + a.priority.toLowerCase();
+    alarmBanner.textContent = '告警横幅 · 最高优先级 ' + a.priority + ' ' + a.level + ' · ' +
+      (a.firstUp ? '首报 ' : '') + a.t + ' ' + a.text + ' · 响应 ' + a.response +
+      ' · 未确认 ' + active.length + (shelved ? ' · 已搁置 ' + shelved : '');
   }
   function ackAlarm(id) {
     ALARMS.forEach(function (a) { if (a.id === id) a.acked = true; });
     renderAlarms();
   }
+  function shelveAlarm(id) {
+    ALARMS.forEach(function (a) { if (a.id === id && !a.acked) a.shelved = !a.shelved; });
+    renderAlarms();
+  }
   function renderAlarms() {
     alarmList.innerHTML = '';
-    ALARMS.forEach(function (a) {
+    sortedAlarms().forEach(function (a) {
       var row = document.createElement('div');
       row.setAttribute('id', 'alarm-' + a.id);
-      row.className = 'alarm' + (a.acked ? ' acked' : '');
-      var lvlCls = a.level === '高' ? 'lvl-high' : (a.level === '中' ? 'lvl-mid' : 'lvl-low');
+      row.className = 'alarm ' + a.priority.toLowerCase() + (a.firstUp ? ' first-up' : '') +
+        (a.acked ? ' acked' : '') + (a.shelved ? ' shelved' : '');
+      var lvlCls = (a.priority === 'P1' || a.priority === 'P2') ? 'lvl-high' :
+        (a.priority === 'P3' ? 'lvl-mid' : 'lvl-low');
       var head = document.createElement('div');
       head.innerHTML = '<span class="t">' + a.t + '</span><span class="lvl ' + lvlCls + '">' +
-        a.level + '</span>' + a.text;
+        a.priority + ' ' + a.level + '</span>' +
+        (a.firstUp ? '<span class="first-tag">首报</span>' : '') + a.text;
       var btn = document.createElement('button');
       btn.setAttribute('id', 'ack-' + a.id);
       btn.className = 'ack-btn';
@@ -808,7 +869,19 @@
       if (a.acked) btn.disabled = true;
       btn.addEventListener('click', function () { ackAlarm(a.id); });
       head.appendChild(btn);
+      var shelveBtn = document.createElement('button');
+      shelveBtn.setAttribute('id', 'shelve-' + a.id);
+      shelveBtn.className = 'shelve-btn';
+      shelveBtn.textContent = a.shelved ? '取消搁置' : '搁置30分';
+      if (a.acked) shelveBtn.disabled = true;
+      shelveBtn.addEventListener('click', function () { shelveAlarm(a.id); });
+      head.appendChild(shelveBtn);
       row.appendChild(head);
+      var meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = '后果：' + a.consequence + ' · 响应：' + a.response +
+        (a.shelved ? ' · 已搁置 30 分钟（mock）' : '');
+      row.appendChild(meta);
       var act = document.createElement('div');
       act.className = 'act';
       act.textContent = a.action;
@@ -816,6 +889,7 @@
       alarmList.appendChild(row);
     });
     updateKpi();
+    renderAlarmBanner();
   }
 
   // ---- device detail card (faceplate) ----
@@ -844,9 +918,11 @@
     fpTitle.textContent = d.title;
     fpSet.textContent = d.set;
     refreshFace();
-    var list = ALARMS.filter(function (a) { return a.dev === dev && !a.acked; });
+    var list = sortedAlarms().filter(function (a) { return a.dev === dev && !a.acked; });
     fpAlarms.innerHTML = list.length ? list.map(function (a) {
-      return '<div>[' + a.level + '] ' + a.t + ' ' + a.text + ' — ' + a.action + '</div>';
+      return '<div>[' + a.priority + ' ' + a.level + (a.firstUp ? ' · 首报' : '') +
+        (a.shelved ? ' · 已搁置' : '') + '] ' + a.t + ' ' + a.text +
+        ' · 响应 ' + a.response + ' — ' + a.action + '</div>';
     }).join('') : '无活动告警';
     fp.style.display = 'block';
     fpBackdrop.style.display = 'block';
@@ -919,7 +995,7 @@
   updateAll();
   clockEl.textContent = clockStr(new Date());
   setInterval(tick, 2000);
-  window.__demo = { state: S, history: H, tick: tick, version: '0.1.4' };
+  window.__demo = { state: S, history: H, tick: tick, alarms: ALARMS, version: '0.1.6' };
 </script>
 </body>
 </html>

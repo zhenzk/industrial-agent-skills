@@ -23,15 +23,21 @@ Open `index.html` in any browser. No build step, no dependencies.
 - Click **模拟断线** (top right) — the mock data bus stops: values freeze,
   grey out and a "数据过期" badge appears. Click **恢复连接** to resume.
 - The cold-storage panel (right rail) shows a mock 4.0 °C (range 2–6 °C).
-- Alarms carry a level （高/中/低）, a recommended action, and a **确认**
-  button; acknowledging one drops the KPI alarm count.
+- Alarms are sorted by ISA-18.2 priority (P1–P4 text badges, never colour
+  alone). The banner above the KPI strip always shows the highest-priority
+  unacknowledged alarm; the earliest alarm in the mock cascade is marked
+  首报 (first-up). Each row states consequence, response deadline and a
+  recommended action. **确认** acknowledges it; **搁置30分** shelves it for
+  a visible mock 30 minutes, after which the banner falls through to the
+  next priority until unshelved.
 
 ## What the demo shows
 
 Hand-drawn inline SVG symbols on an isometric floor — no external images,
 no copied symbol libraries — framed in an industrial dashboard layout:
 top bar (title, running status, live clock, mode and link-simulation
-buttons), KPI strip (output, pass rate, energy, alarms), side data rails
+buttons), an always-visible alarm banner, KPI strip (output, pass rate,
+energy, alarms), side data rails
 (fermentation readings left, device panels right), and a bottom readings
 table (actual vs setpoint, aligned in columns). The rails wrap below the
 floor on narrow screens.
@@ -59,7 +65,30 @@ drift slowly, keeping bars, trend, table and any open detail card in sync.
   dashed floor frame. Pump and buffer tank are static decoration (no detail
   card); all v0.1.4 behaviour is unchanged.
 
-## Verification (recorded 2026-12-09)
+## Verification (recorded 2026-12-10)
+
+### v0.1.6 (2026-12-10) — ISA-18.2 alarm presentation
+
+- Always-visible alarm banner showing the highest-priority
+  unacknowledged alarm; alarms sorted by P1–P4 priority with text badges
+  (colour is never the only cue), consequence + response deadline on every
+  row, first-up （首报） marking, visible 30-minute shelving (mock), and
+  44 px minimum touch targets on the main controls. Faceplates carry the
+  same priority/response wording. Mock data and 2–6 °C cold storage are
+  unchanged.
+- Basis checked 2026-12-10: HMI Library's ISA-18.2 practitioner guide
+  (updated August 2026) — priority is response urgency from consequence +
+  time available, and colour must not be the only cue; ASP Wiki's ISA-101
+  guide (2025–2026 trends) — alarm banner, first-up indicator, visible
+  shelving, 44 px touch targets.
+- `index.html` parsed with Python's `html.parser` — no unclosed tags.
+- Inline script passes `node --check`.
+- `example/test-dom.js` — **59 assertions, all passed**, including banner
+  priority/first-up, priority sorting, consequence/response text,
+  shelve → banner falls through → unshelve restores, faceplate priority
+  wording, and the 44 px touch-target rule.
+- Visual rendering in a real browser was not checked on this VM — please
+  open the demo and judge the banner and alarm rows visually.
 
 ### v0.1.5 (2026-12-09) — floor layout straightened and enriched
 
