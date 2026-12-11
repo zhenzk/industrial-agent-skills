@@ -12,6 +12,12 @@ wrong thresholds, wrong register addresses).
 <https://zhenzk.github.io/industrial-agent-skills/> (mock data, single HTML
 file, no build step).
 
+These skills target **real telemetry monitoring** — screens fed by live
+MQTT / Modbus / OPC UA data with ISA-101 layout and ISA-18.2 alarm
+discipline — not 3D simulation or digital-twin demos. If you want a
+simulated factory to play with, other tools do that well; this pack is
+for the screen an operator actually watches.
+
 ![factory-screen demo — ISA-18.2 alarm banner and shelving countdown](plugins/industrial-agent-skills/skills/factory-screen/example/screenshot.png)
 
 ## Skills
@@ -19,7 +25,7 @@ file, no build step).
 | Skill | What it teaches the agent |
 | --- | --- |
 | [mqtt-dashboard](plugins/industrial-agent-skills/skills/mqtt-dashboard/SKILL.md) | MQTT real-time dashboards: broker connection, subscriptions, JSON parsing, reconnection, ECharts live charts, WebSocket push |
-| [factory-screen](plugins/industrial-agent-skills/skills/factory-screen/SKILL.md) | 2.5D factory screen scaffolding: isometric layout, realistic (not flat-icon) symbols, valve / conveyor live states, high-performance (ISA-101) mode, ISA-18.2 alarm banner / priorities, analog bars, device detail cards, mock data bus |
+| [factory-screen](plugins/industrial-agent-skills/skills/factory-screen/SKILL.md) | 2.5D factory screen scaffolding: isometric layout, realistic (not flat-icon) symbols, valve / conveyor live states, high-performance (ISA-101) mode, ISA-18.2 alarm banner / priorities, alarm-vs-event discipline, analog bars, device detail cards, mock data bus, AI screen editing via dry-run diff (MCP workflow spec) |
 | [cold-chain-monitor](plugins/industrial-agent-skills/skills/cold-chain-monitor/SKILL.md) | Cold-chain monitoring rules: refrigerated storage is **2–6 °C, not −16 °C**, threshold alarms, trend summaries, data validation |
 | [modbus-map](plugins/industrial-agent-skills/skills/modbus-map/SKILL.md) | Modbus register maps: documenting addresses, types, units and scale; reading holding registers; endianness and 0-based vs 1-based traps |
 
@@ -68,7 +74,7 @@ comparison plan (three scenarios, fixed checklists).
 
 ## Verification status
 
-Honest limits, current as of v0.1.7:
+Honest limits, current as of v0.1.8:
 
 - The 2.5D demo is published as a live demo (GitHub Pages) and its
   rendering was checked from a real headless Chromium render: sticky alarm
@@ -83,6 +89,8 @@ Honest limits, current as of v0.1.7:
   TCP to test.mosquitto.org); mock mode is verified.
 - The 3D seven-step workflow is a written method, not exercised end to end
   on this machine (no Blender installed here).
+- The MCP dry-run workflow (v0.1.8) is a written spec mapped onto REST
+  endpoints; it was not exercised against a live MCP client here.
 
 ## Layout
 
@@ -124,6 +132,11 @@ MIT © 2026 zhenzk
 <https://zhenzk.github.io/industrial-agent-skills/>（mock 数据，单 HTML
 文件，零构建）。
 
+这套 skill 面向**真实遥测监控**——接 MQTT / Modbus / OPC UA 实时数据、
+按 ISA-101 布局与 ISA-18.2 告警纪律做的操作员大屏——不是 3D 仿真或
+数字孪生演示。想要可玩的仿真工厂，别的工具做得很好；这个包做的是
+操作员真正盯着看的那块屏。
+
 ![factory-screen 演示：ISA-18.2 告警横幅与搁置倒计时](plugins/industrial-agent-skills/skills/factory-screen/example/screenshot.png)
 
 ## 四个 skill
@@ -131,7 +144,7 @@ MIT © 2026 zhenzk
 | Skill | 内容 |
 | --- | --- |
 | mqtt-dashboard | MQTT 实时看板：broker 连接、订阅、JSON 解析、断线重连、ECharts 实时图、WebSocket 推浏览器 |
-| factory-screen | 2.5D 制造大屏脚手架：等距布局原则、写实图元（不要扁平图标）、阀门 / 输送线动态状态、高性能模式（ISA-101）、ISA-18.2 告警横幅与优先级、模拟量条、设备详情卡、mock 数据总线 |
+| factory-screen | 2.5D 制造大屏脚手架：等距布局原则、写实图元（不要扁平图标）、阀门 / 输送线动态状态、高性能模式（ISA-101）、ISA-18.2 告警横幅与优先级、告警与事件之分、模拟量条、设备详情卡、mock 数据总线、AI 改屏走 dry-run diff（MCP 工作流规格） |
 | cold-chain-monitor | 冷链监控规则：低温冷库是 **2–6℃，不是 −16℃**、阈值告警、趋势总结、数据校验 |
 | modbus-map | Modbus 寄存器表：地址、类型、单位、倍率的文档写法，读保持寄存器，大小端与 0 基 / 1 基地址陷阱 |
 
@@ -173,7 +186,7 @@ skill 是否真的改变了 agent 的产出，CI 测不出来，要手工对照�
 [TESTING.md](TESTING.md)（有 skill 与无 skill 的对照计划，三个场景，
 固定检查清单）。
 
-## 验证状态（截至 v0.1.7，如实记录）
+## 验证状态（截至 v0.1.8，如实记录）
 
 - 2.5D 演示已上线 GitHub Pages 在线演示，渲染用真实无头 Chromium
   截图核对过：吸顶告警横幅、带搁置倒计时的告警行、375 px 窄屏
@@ -186,6 +199,8 @@ skill 是否真的改变了 agent 的产出，CI 测不出来，要手工对照�
 - MQTT 真实 broker 未验证（本机出口代理挡住了到 test.mosquitto.org
   的 TCP）；mock 模式已验证。
 - 3D 七步法只是写成文档的方法，未在本机端到端实操（本机无 Blender）。
+- MCP dry-run 工作流（v0.1.8）是映射到 REST 接口的书面规格，未在本机
+  对真实 MCP 客户端实测。
 
 ## 许可证
 

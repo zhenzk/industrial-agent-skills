@@ -36,7 +36,12 @@ looks green while the product is ruined.
 - **Alarm when `temp > 6 °C` or `temp < 2 °C`** for chilled storage.
 - Use a persistence rule: alarm only if the breach lasts longer than N minutes
   (e.g. 5 min) or N consecutive readings — a single spike from a door opening
-  is not an alarm.
+  is not an alarm. Log it as an **event** instead (ISA-18.2 / EEMUA 191: if
+  nobody needs to act, it is not an alarm). Events stay in the log for trend
+  review; only breaches that need a human response become alarms with a
+  priority and a response deadline. Do not promote door-opening spikes,
+  defrost cycles or sensor dropouts into the alarm list — that is how
+  operators learn to ignore the list.
 - Add a warning band just inside the limits (e.g. warn at > 5.5 °C) so operators
   see drift before it becomes an alarm.
 - Every alarm carries: sensor id, first-breach time, peak value, current value.

@@ -71,7 +71,13 @@ description: Scaffold a 2.5D manufacturing dashboard — isometric layout princi
   highest-priority unacknowledged alarm; mark the first-up alarm in a
   cascade; allow time-bound shelving only when the shelved state and its
   expiry stay visible. An alarm that only says "something is wrong" with
-  no action is noise.
+  no action is noise. Apply the ISA-18.2 / EEMUA 191 test before anything
+  reaches the banner: if no operator action is needed, it is not an alarm
+  — it is an event, and it belongs in the event log, not the alarm list.
+  Trips and faults that stop equipment are their own category again.
+  Only conditions that need a human response within a stated time get a
+  priority, a consequence and a place in the banner; everything else is
+  logged quietly. Promoting events into alarms is how alarm floods start.
 - Interactive controls need touch-sized targets (at least 44 px tall in
   this demo) and must not depend on hover-only affordances.
 
@@ -148,12 +154,22 @@ Three.js workflow for a real 3D dashboard — see
 material lives under `references/` so this file stays short (progressive
 disclosure: metadata, then instructions, then resources on demand).
 
+v0.1.8 adds the alarm-vs-event rule above (ISA-18.2 / EEMUA 191: no
+operator action needed → event in the log, not an alarm) and the AI
+screen-editing workflow below.
+
+When an AI agent edits a screen project, follow the dry-run workflow in
+[`references/MCP_DRYRUN.md`](references/MCP_DRYRUN.md): read the current
+screen, build a minimal candidate, dry-run it for a structured diff,
+get human confirmation, apply, then read back and verify. Never write
+a screen that has not passed a dry-run diff.
+
 ## Verification
 
 - `index.html` was parsed with Python's `html.parser` (no unclosed tags, no
   malformed markup) — see `example/README.md`.
 - The toggle logic was exercised headlessly with a DOM stub
-  (`example/test-dom.js`, 59 assertions, all passed): valve open/closed with
+  (`example/test-dom.js`, 63 assertions, all passed): valve open/closed with
   the intermediate state, conveyor run/stopped, mode switch, detail card
   open/close, alarm banner / priority ordering / first-up / shelving /
   acknowledge, link drop / stale, out-of-band colouring, and the 44 px
