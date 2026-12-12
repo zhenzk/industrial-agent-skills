@@ -1,6 +1,6 @@
 ---
 name: iotdashboard
-description: Time-series dashboard builder for non-developers — IoTDB, InfluxDB, TDengine, TimescaleDB, QuestDB, ClickHouse, VictoriaMetrics, GreptimeDB, ThingsBoard telemetry, and WebSocket real-time push: bounded read-only queries per dialect, connection planning, mock prototypes, acceptance checklists, least-privilege safety rules. Use when the user wants a dashboard or web page from time-series data, asks how to connect a TSDB, or wants a downsampled trend query written or explained.
+description: Time-series dashboard builder for non-developers — IoTDB, InfluxDB, TDengine, TimescaleDB, QuestDB, ClickHouse, VictoriaMetrics, GreptimeDB, ThingsBoard telemetry, and WebSocket real-time push — bounded read-only queries per dialect, connection planning, mock prototypes, acceptance checklists, least-privilege safety rules. Use when the user wants a dashboard or web page from time-series data, asks how to connect a TSDB, or wants a downsampled trend query written or explained.
 ---
 
 # 时序数据看板助手
