@@ -1,1 +1,15 @@
-{"description":"Agent skills for industrial and IoT coding: MQTT dashboards, 2.5D factory screens, cold-chain monitoring, Modbus register maps.","name":"industrial-agent-skills","owner":{"name":"zhenzk"},"plugins":[{"description":"Four agent skills for industrial/IoT development: MQTT real-time dashboards, 2.5D factory screens, cold-chain monitoring, and Modbus register maps.","name":"industrial-agent-skills","source":"./plugins/industrial-agent-skills","version":"0.1.0"}]}
+{
+  "description": "Agent skills for industrial and IoT coding: MQTT dashboards, 2.5D factory screens, cold-chain monitoring, Modbus register maps.",
+  "name": "industrial-agent-skills",
+  "owner": {
+    "name": "zhenzk"
+  },
+  "plugins": [
+    {
+      "description": "Four agent skills for industrial/IoT development: MQTT real-time dashboards, 2.5D factory screens, cold-chain monitoring, and Modbus register maps.",
+      "name": "industrial-agent-skills",
+      "source": "./plugins/industrial-agent-skills",
+      "version": "0.1.9"
+    }
+  ]
+}

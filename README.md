@@ -32,13 +32,26 @@ for the screen an operator actually watches.
 Each skill folder contains a `SKILL.md` (English, standard skill format) and a
 runnable `example/` with short verification notes.
 
-## Install in Claude Code
+## Install
 
-This repo is a plugin marketplace. In Claude Code:
+Two channels, pick by agent:
+
+**Claude Code** — this repo is a plugin marketplace:
 
 ```
 /plugin marketplace add zhenzk/industrial-agent-skills
 /plugin install industrial-agent-skills@industrial-agent-skills
+```
+
+**Codex, Cursor, Gemini CLI and other SKILL.md agents** — use the
+[`skills` CLI](https://github.com/vercel-labs/skills) (no clone needed):
+
+```bash
+# List the four skills in this repo
+npx skills add zhenzk/industrial-agent-skills --list
+
+# Install one skill (add --global for user-level, --agent <name> to target an agent)
+npx skills add zhenzk/industrial-agent-skills --skill factory-screen
 ```
 
 Or copy a single skill folder into your project's skills directory and use it
@@ -74,7 +87,7 @@ comparison plan (three scenarios, fixed checklists).
 
 ## Verification status
 
-Honest limits, current as of v0.1.8:
+Honest limits, current as of v0.1.9:
 
 - The 2.5D demo is published as a live demo (GitHub Pages) and its
   rendering was checked from a real headless Chromium render: sticky alarm
@@ -91,6 +104,11 @@ Honest limits, current as of v0.1.8:
   on this machine (no Blender installed here).
 - The MCP dry-run workflow (v0.1.8) is a written spec mapped onto REST
   endpoints; it was not exercised against a live MCP client here.
+- The `npx skills add` channel (v0.1.9) was exercised end to end on
+  2026-12-12: `--list` discovers all four skills in this repo, and
+  installing `factory-screen` copied the whole skill folder (SKILL.md,
+  references/, example/) into a test project. Other target agents
+  (Codex, Cursor, …) were not individually exercised here.
 
 ## Layout
 
@@ -150,11 +168,26 @@ MIT © 2026 zhenzk
 
 每个 skill 文件夹里有英文 `SKILL.md`（标准 skill 格式）与可运行的 `example/`。
 
-## 在 Claude Code 里安装
+## 安装
+
+两种通道，按你用的 agent 选：
+
+**Claude Code**——本仓就是插件市场：
 
 ```
 /plugin marketplace add zhenzk/industrial-agent-skills
 /plugin install industrial-agent-skills@industrial-agent-skills
+```
+
+**Codex、Cursor、Gemini CLI 等支持 SKILL.md 的 agent**——用
+[`skills` CLI](https://github.com/vercel-labs/skills)，不用 clone：
+
+```bash
+# 先看本仓的四个 skill
+npx skills add zhenzk/industrial-agent-skills --list
+
+# 装单个 skill（--global 装到用户级，--agent <名字> 指定 agent）
+npx skills add zhenzk/industrial-agent-skills --skill factory-screen
 ```
 
 也可以只把单个 skill 文件夹拷到项目里直接用。
@@ -186,7 +219,7 @@ skill 是否真的改变了 agent 的产出，CI 测不出来，要手工对照�
 [TESTING.md](TESTING.md)（有 skill 与无 skill 的对照计划，三个场景，
 固定检查清单）。
 
-## 验证状态（截至 v0.1.8，如实记录）
+## 验证状态（截至 v0.1.9，如实记录）
 
 - 2.5D 演示已上线 GitHub Pages 在线演示，渲染用真实无头 Chromium
   截图核对过：吸顶告警横幅、带搁置倒计时的告警行、375 px 窄屏
@@ -201,6 +234,10 @@ skill 是否真的改变了 agent 的产出，CI 测不出来，要手工对照�
 - 3D 七步法只是写成文档的方法，未在本机端到端实操（本机无 Blender）。
 - MCP dry-run 工作流（v0.1.8）是映射到 REST 接口的书面规格，未在本机
   对真实 MCP 客户端实测。
+- `npx skills add` 通道（v0.1.9）已于 2026-12-12 端到端实测：
+  `--list` 能发现本仓全部四个 skill，装 `factory-screen` 时整文件夹
+  （SKILL.md、references/、example/）完整复制进了测试项目；Codex、
+  Cursor 等其他目标 agent 未逐个实测。
 
 ## 许可证
 
