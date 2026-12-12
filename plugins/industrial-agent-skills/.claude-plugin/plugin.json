@@ -2,8 +2,8 @@
   "author": {
     "name": "zhenzk"
   },
-  "description": "Agent skills for industrial and IoT coding: MQTT dashboards, 2.5D factory screens, cold-chain monitoring, Modbus register maps.",
+  "description": "Agent skills for industrial and IoT coding: MQTT dashboards, 2.5D factory screens, cold-chain monitoring, Modbus register maps, time-series dashboards.",
   "license": "MIT",
   "name": "industrial-agent-skills",
-  "version": "0.1.9"
+  "version": "0.2.0"
 }

@@ -29,7 +29,7 @@ jobs:
         run: node plugins/industrial-agent-skills/skills/factory-screen/example/test-dom.js
       - name: Validate skills with skills-ref
         run: |
-          for s in mqtt-dashboard factory-screen cold-chain-monitor modbus-map; do
+          for s in mqtt-dashboard factory-screen cold-chain-monitor modbus-map iotdashboard; do
             npx -y skills-ref validate plugins/industrial-agent-skills/skills/$s
           done
       - name: Run MQTT demo (mock mode)
@@ -50,3 +50,7 @@ jobs:
           code=$?
           cat /tmp/modbus-bad.log
           test "$code" -eq 1
+      - name: Run iotdashboard mock tests (four TSDB dialects, no real database)
+        run: |
+          python3 -m py_compile plugins/industrial-agent-skills/skills/iotdashboard/scripts/*.py plugins/industrial-agent-skills/skills/iotdashboard/tests/*.py
+          python3 plugins/industrial-agent-skills/skills/iotdashboard/tests/run_mock_tests.py

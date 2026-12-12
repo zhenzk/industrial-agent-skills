@@ -1,0 +1,3 @@
+metric_id,display_name,source_model,iotdb_path_or_source_field,device_scope,data_type,unit,business_meaning,aggregation,window,timezone,sample_interval,expected_delay,missing_value_rule,threshold_rule,access_classification,owner,verified_on
+pump_temp,泵出口温度,tree,待数据负责人填写,待确认,待确认,°C,待确认,avg,5m,Asia/Shanghai,待确认,待确认,待确认,待确认,内部,待确认,待确认
+pump_pressure,泵出口压力,tree,待数据负责人填写,待确认,待确认,kPa,待确认,avg,5m,Asia/Shanghai,待确认,待确认,待确认,待确认,内部,待确认,待确认

@@ -28,6 +28,7 @@ for the screen an operator actually watches.
 | [factory-screen](plugins/industrial-agent-skills/skills/factory-screen/SKILL.md) | 2.5D factory screen scaffolding: isometric layout, realistic (not flat-icon) symbols, valve / conveyor live states, high-performance (ISA-101) mode, ISA-18.2 alarm banner / priorities, alarm-vs-event discipline, analog bars, device detail cards, mock data bus, AI screen editing via dry-run diff (MCP workflow spec) |
 | [cold-chain-monitor](plugins/industrial-agent-skills/skills/cold-chain-monitor/SKILL.md) | Cold-chain monitoring rules: refrigerated storage is **2–6 °C, not −16 °C**, threshold alarms, trend summaries, data validation |
 | [modbus-map](plugins/industrial-agent-skills/skills/modbus-map/SKILL.md) | Modbus register maps: documenting addresses, types, units and scale; reading holding registers; endianness and 0-based vs 1-based traps |
+| [iotdashboard](plugins/industrial-agent-skills/skills/iotdashboard/SKILL.md) | Time-series dashboards for non-developers: eight TSDBs (IoTDB, InfluxDB, TDengine, TimescaleDB, QuestDB, ClickHouse, VictoriaMetrics, GreptimeDB) + ThingsBoard + WebSocket push, bounded read-only queries, connection planning, mock prototypes, layout reference images, least-privilege safety rules |
 
 Each skill folder contains a `SKILL.md` (English, standard skill format) and a
 runnable `example/` with short verification notes.
@@ -47,7 +48,7 @@ Two channels, pick by agent:
 [`skills` CLI](https://github.com/vercel-labs/skills) (no clone needed):
 
 ```bash
-# List the four skills in this repo
+# List the five skills in this repo
 npx skills add zhenzk/industrial-agent-skills --list
 
 # Install one skill (add --global for user-level, --agent <name> to target an agent)
@@ -68,6 +69,9 @@ node plugins/industrial-agent-skills/skills/cold-chain-monitor/example/cold-chai
 
 # Modbus register map validation
 node plugins/industrial-agent-skills/skills/modbus-map/example/validate-registers.js
+
+# iotdashboard mock self-test (four TSDB dialects, no real database)
+python3 plugins/industrial-agent-skills/skills/iotdashboard/tests/run_mock_tests.py
 ```
 
 Open `plugins/industrial-agent-skills/skills/factory-screen/example/index.html`
@@ -157,7 +161,7 @@ MIT © 2026 zhenzk
 
 ![factory-screen 演示：ISA-18.2 告警横幅与搁置倒计时](plugins/industrial-agent-skills/skills/factory-screen/example/screenshot.png)
 
-## 四个 skill
+## 五个 skill
 
 | Skill | 内容 |
 | --- | --- |
@@ -165,6 +169,7 @@ MIT © 2026 zhenzk
 | factory-screen | 2.5D 制造大屏脚手架：等距布局原则、写实图元（不要扁平图标）、阀门 / 输送线动态状态、高性能模式（ISA-101）、ISA-18.2 告警横幅与优先级、告警与事件之分、模拟量条、设备详情卡、mock 数据总线、AI 改屏走 dry-run diff（MCP 工作流规格） |
 | cold-chain-monitor | 冷链监控规则：低温冷库是 **2–6℃，不是 −16℃**、阈值告警、趋势总结、数据校验 |
 | modbus-map | Modbus 寄存器表：地址、类型、单位、倍率的文档写法，读保持寄存器，大小端与 0 基 / 1 基地址陷阱 |
+| iotdashboard | 时序数据看板助手：面向零基础用户，八种时序库（IoTDB / InfluxDB / TDengine / TimescaleDB / QuestDB / ClickHouse / VictoriaMetrics / GreptimeDB）+ ThingsBoard + WebSocket 实时推送，有界只读查询、接入规划、模拟原型、版式参考图、只读最小权限安全底线 |
 
 每个 skill 文件夹里有英文 `SKILL.md`（标准 skill 格式）与可运行的 `example/`。
 
@@ -183,7 +188,7 @@ MIT © 2026 zhenzk
 [`skills` CLI](https://github.com/vercel-labs/skills)，不用 clone：
 
 ```bash
-# 先看本仓的四个 skill
+# 先看本仓的五个 skill
 npx skills add zhenzk/industrial-agent-skills --list
 
 # 装单个 skill（--global 装到用户级，--agent <名字> 指定 agent）
@@ -203,6 +208,9 @@ node plugins/industrial-agent-skills/skills/cold-chain-monitor/example/cold-chai
 
 # Modbus 寄存器表校验
 node plugins/industrial-agent-skills/skills/modbus-map/example/validate-registers.js
+
+# iotdashboard mock 自测（四库方言，不连真库）
+python3 plugins/industrial-agent-skills/skills/iotdashboard/tests/run_mock_tests.py
 ```
 
 用浏览器打开 `plugins/industrial-agent-skills/skills/factory-screen/example/index.html`
