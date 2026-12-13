@@ -44,9 +44,13 @@ looks green while the product is ruined.
   operators learn to ignore the list.
 - Add a warning band just inside the limits (e.g. warn at > 5.5 °C) so operators
   see drift before it becomes an alarm.
+- Add a deadband on clearing (e.g. a high alarm raised above 6 °C clears at
+  5.8 °C): a value hovering on the limit must not chatter alarm/clear/alarm.
+  Deadband plus the persistence (on-delay) rule above are the two design-time
+  tools that keep one borderline sensor from flooding the alarm list.
 - Every alarm carries: sensor id, first-breach time, peak value, current value.
-- Alarms clear only when the temperature is back inside the range, not when
-  someone clicks "acknowledge".
+- Alarms clear only when the temperature is back inside the range (by the
+  deadband), not when someone clicks "acknowledge".
 
 ## Trend summary
 
@@ -76,14 +80,28 @@ node example/cold-chain-check.js
 # shows per-reading status and a summary of breaches
 
 node example/cold-chain-check.js --demo-wrong-threshold
-# same data judged against a -16 °C threshold: zero alarms,
-# demonstrating why the frozen threshold is wrong for chilled storage
+# same data judged against a frozen -20..-12 °C range: every reading
+# breaches, demonstrating why -16 °C is wrong for chilled storage
+
+node example/test-cold-chain.js
+# 12 assertions: spike = event not alarm, persistence, deadband clearing,
+# warning band, stale gap, sensor fault, wrong-threshold demo
 ```
+
+The checker implements the rules above, not just the threshold: a breach
+alarms only after 2 consecutive breach readings (`--persist <n>` to change),
+a shorter breach is logged as an event, clearing needs the 0.2 °C deadband
+(`--deadband <°C>`), readings within 0.5 °C of a limit warn, and stale gaps
+or implausible values are reported as sensor problems. Exit code is 1 only
+for a real alarm episode or a sensor fault — an event or a warning passes.
 
 ## Verification
 
 - `node --check example/cold-chain-check.js` passes.
-- The script was run on the sample data: it flags the out-of-range readings
-  (see `example/README.md` for the recorded output).
-- The wrong-threshold demo was run and produces 12 alarms on the same data
-  (permanently red), hiding the real 3 breaches — see `example/README.md`.
+- The script was run on the sample data: 3 breach readings become 1 alarm
+  episode (6.8 → 7.4 °C persisted, cleared after returning inside the
+  deadband) plus 1 event (the single 1.6 °C spike) — see `example/README.md`.
+- `example/test-cold-chain.js` passes 12/12 assertions (persistence,
+  deadband, warning band, stale gap, sensor fault, `--persist 1`).
+- The wrong-threshold demo was run: all 12 readings breach against the
+  frozen range (permanently in alarm), hiding the real breaches.

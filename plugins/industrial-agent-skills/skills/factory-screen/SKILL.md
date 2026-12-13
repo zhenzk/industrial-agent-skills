@@ -78,6 +78,13 @@ description: Scaffold a 2.5D manufacturing dashboard — isometric layout princi
   Only conditions that need a human response within a stated time get a
   priority, a consequence and a place in the banner; everything else is
   logged quietly. Promoting events into alarms is how alarm floods start.
+  Design against the commonly quoted ISA-18.2 / EEMUA 191 performance
+  targets: about 1 alarm per 10 minutes per operator in steady operation
+  (≈150/day), more than 10 in 10 minutes is a flood, and the priority mix
+  should stay near 80% low / 15% medium / 5% high — if everything is P1,
+  nothing is. The design-time tools are deadband (clear inside the limit,
+  not on it) and on-delay/persistence (a transient spike is an event);
+  see the `cold-chain-monitor` skill for a worked example.
 - Interactive controls need touch-sized targets (at least 44 px tall in
   this demo) and must not depend on hover-only affordances.
 
@@ -115,6 +122,10 @@ description: Scaffold a 2.5D manufacturing dashboard — isometric layout princi
   operators and in greyscale high-performance mode. Pair every priority
   colour with a P1–P4 text badge and a non-colour cue (first-up tag,
   position, border weight).
+- **Alarm flood by design**: no deadband and no persistence, so one
+  borderline sensor raises fifty alarms an hour and the real one drowns.
+  Measure alarms/operator/day against the targets above; fix at design
+  time, not with a bigger banner.
 - **Invisible shelving**: suppressing an alarm without a visible shelved
   state and expiry hides risk. Shelved alarms stay listed and counted
   separately from unacknowledged active alarms.
@@ -176,5 +187,5 @@ a screen that has not passed a dry-run diff.
   touch-target rule.
 - CI (`.github/workflows/ci.yml`) runs the same checks on every push, plus
   the other three skills' examples in mock mode, frontmatter validation,
-  and `skills-ref validate` for all four skills (all pass).
+  and `skills-ref validate` for all five skills (all pass).
   Visual rendering in a real browser was not checked here.

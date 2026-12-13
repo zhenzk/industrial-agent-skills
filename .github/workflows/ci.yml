@@ -21,6 +21,7 @@ jobs:
           node --check plugins/industrial-agent-skills/skills/cold-chain-monitor/example/cold-chain-check.js
           node --check plugins/industrial-agent-skills/skills/modbus-map/example/validate-registers.js
           node --check plugins/industrial-agent-skills/skills/factory-screen/example/test-dom.js
+          node --check plugins/industrial-agent-skills/skills/cold-chain-monitor/example/test-cold-chain.js
       - name: Repo checks (frontmatter, HTML, links)
         run: python3 scripts/check_repo.py --extract-inline /tmp/factory-screen-inline.js
       - name: Syntax-check factory-screen inline script
@@ -34,14 +35,16 @@ jobs:
           done
       - name: Run MQTT demo (mock mode)
         run: node plugins/industrial-agent-skills/skills/mqtt-dashboard/example/mqtt-demo.js
-      - name: Run cold-chain check (sample data has 3 breaches by design)
+      - name: Run cold-chain tests (persistence, deadband, event vs alarm)
+        run: node plugins/industrial-agent-skills/skills/cold-chain-monitor/example/test-cold-chain.js
+      - name: Run cold-chain check (sample: 3 breach readings, 1 alarm episode, 1 event)
         run: |
           set +e
           node plugins/industrial-agent-skills/skills/cold-chain-monitor/example/cold-chain-check.js > /tmp/cold-chain.log 2>&1
           code=$?
           cat /tmp/cold-chain.log
           test "$code" -eq 1
-          grep -q "3 breach(es)" /tmp/cold-chain.log
+          grep -q "3 breach reading(s), 1 alarm episode(s), 1 event(s)" /tmp/cold-chain.log
       - name: Run Modbus register validation
         run: |
           node plugins/industrial-agent-skills/skills/modbus-map/example/validate-registers.js

@@ -26,7 +26,7 @@ for the screen an operator actually watches.
 | --- | --- |
 | [mqtt-dashboard](plugins/industrial-agent-skills/skills/mqtt-dashboard/SKILL.md) | MQTT real-time dashboards: broker connection, subscriptions, JSON parsing, reconnection, ECharts live charts, WebSocket push |
 | [factory-screen](plugins/industrial-agent-skills/skills/factory-screen/SKILL.md) | 2.5D factory screen scaffolding: isometric layout, realistic (not flat-icon) symbols, valve / conveyor live states, high-performance (ISA-101) mode, ISA-18.2 alarm banner / priorities, alarm-vs-event discipline, analog bars, device detail cards, mock data bus, AI screen editing via dry-run diff (MCP workflow spec) |
-| [cold-chain-monitor](plugins/industrial-agent-skills/skills/cold-chain-monitor/SKILL.md) | Cold-chain monitoring rules: refrigerated storage is **2–6 °C, not −16 °C**, threshold alarms, trend summaries, data validation |
+| [cold-chain-monitor](plugins/industrial-agent-skills/skills/cold-chain-monitor/SKILL.md) | Cold-chain monitoring rules: refrigerated storage is **2–6 °C, not −16 °C**, persistence + deadband alarm discipline (spike = event, not alarm), trend summaries, data validation |
 | [modbus-map](plugins/industrial-agent-skills/skills/modbus-map/SKILL.md) | Modbus register maps: documenting addresses, types, units and scale; reading holding registers; endianness and 0-based vs 1-based traps |
 | [iotdashboard](plugins/industrial-agent-skills/skills/iotdashboard/SKILL.md) | Time-series dashboards for non-developers: eight TSDBs (IoTDB, InfluxDB, TDengine, TimescaleDB, QuestDB, ClickHouse, VictoriaMetrics, GreptimeDB) + ThingsBoard + WebSocket push, bounded read-only queries, connection planning, mock prototypes, layout reference images, least-privilege safety rules |
 
@@ -91,7 +91,7 @@ comparison plan (three scenarios, fixed checklists).
 
 ## Verification status
 
-Honest limits, current as of v0.1.9:
+Honest limits, current as of v0.2.1:
 
 - The 2.5D demo is published as a live demo (GitHub Pages) and its
   rendering was checked from a real headless Chromium render: sticky alarm
@@ -100,8 +100,8 @@ Honest limits, current as of v0.1.9:
   above is that render. It was not checked in a human's desktop browser.
 - The Claude Code marketplace listing was not run through
   `claude plugin validate` on a real Claude Code install (no Claude Code
-  CLI on the verification machine). All four skills do pass the reference
-  validator (`skills-ref validate`, v0.1.5) — also wired into CI.
+  CLI on the verification machine). All five skills do pass the reference
+  validator (`skills-ref validate`) — also wired into CI.
 - The MQTT live-broker path was not verified here (egress proxy blocks raw
   TCP to test.mosquitto.org); mock mode is verified.
 - The 3D seven-step workflow is a written method, not exercised end to end
@@ -109,10 +109,16 @@ Honest limits, current as of v0.1.9:
 - The MCP dry-run workflow (v0.1.8) is a written spec mapped onto REST
   endpoints; it was not exercised against a live MCP client here.
 - The `npx skills add` channel (v0.1.9) was exercised end to end on
-  2026-12-12: `--list` discovers all four skills in this repo, and
-  installing `factory-screen` copied the whole skill folder (SKILL.md,
-  references/, example/) into a test project. Other target agents
-  (Codex, Cursor, …) were not individually exercised here.
+  2026-12-12: `--list` discovers the skills in this repo, and installing
+  `factory-screen` copied the whole skill folder (SKILL.md, references/,
+  example/) into a test project; v0.2.0 added the fifth skill
+  (iotdashboard). Other target agents (Codex, Cursor, …) were not
+  individually exercised here.
+- v0.2.1: the cold-chain example now implements the persistence /
+  deadband / warning-band / event-vs-alarm discipline its SKILL.md always
+  described, with 12 headless assertions (`example/test-cold-chain.js`,
+  wired into CI). The demo HTML did not change in this release, so its
+  rendering was not re-checked; please open the live demo and look.
 
 ## Layout
 
@@ -167,7 +173,7 @@ MIT © 2026 zhenzk
 | --- | --- |
 | mqtt-dashboard | MQTT 实时看板：broker 连接、订阅、JSON 解析、断线重连、ECharts 实时图、WebSocket 推浏览器 |
 | factory-screen | 2.5D 制造大屏脚手架：等距布局原则、写实图元（不要扁平图标）、阀门 / 输送线动态状态、高性能模式（ISA-101）、ISA-18.2 告警横幅与优先级、告警与事件之分、模拟量条、设备详情卡、mock 数据总线、AI 改屏走 dry-run diff（MCP 工作流规格） |
-| cold-chain-monitor | 冷链监控规则：低温冷库是 **2–6℃，不是 −16℃**、阈值告警、趋势总结、数据校验 |
+| cold-chain-monitor | 冷链监控规则：低温冷库是 **2–6℃，不是 −16℃**、持久化+死区告警纪律（尖峰记事件不告警）、趋势总结、数据校验 |
 | modbus-map | Modbus 寄存器表：地址、类型、单位、倍率的文档写法，读保持寄存器，大小端与 0 基 / 1 基地址陷阱 |
 | iotdashboard | 时序数据看板助手：面向零基础用户，八种时序库（IoTDB / InfluxDB / TDengine / TimescaleDB / QuestDB / ClickHouse / VictoriaMetrics / GreptimeDB）+ ThingsBoard + WebSocket 实时推送，有界只读查询、接入规划、模拟原型、版式参考图、只读最小权限安全底线 |
 
@@ -227,25 +233,28 @@ skill 是否真的改变了 agent 的产出，CI 测不出来，要手工对照�
 [TESTING.md](TESTING.md)（有 skill 与无 skill 的对照计划，三个场景，
 固定检查清单）。
 
-## 验证状态（截至 v0.1.9，如实记录）
+## 验证状态（截至 v0.2.1，如实记录）
 
 - 2.5D 演示已上线 GitHub Pages 在线演示，渲染用真实无头 Chromium
   截图核对过：吸顶告警横幅、带搁置倒计时的告警行、375 px 窄屏
   （v0.1.7 发现横向溢出并已修复）。上方截图即该次渲染；未在真人
   桌面浏览器里看过。
 - Claude Code 插件市场未在真实 Claude Code 上跑过
-  `claude plugin validate`（验证机上没有 Claude Code CLI）；但四个
-  skill 都通过了参考校验器（`skills-ref validate`，v0.1.5），CI 里也
-  接了这一步。
+  `claude plugin validate`（验证机上没有 Claude Code CLI）；但五个
+  skill 都通过了参考校验器（`skills-ref validate`），CI 里也接了这一步。
 - MQTT 真实 broker 未验证（本机出口代理挡住了到 test.mosquitto.org
   的 TCP）；mock 模式已验证。
 - 3D 七步法只是写成文档的方法，未在本机端到端实操（本机无 Blender）。
 - MCP dry-run 工作流（v0.1.8）是映射到 REST 接口的书面规格，未在本机
   对真实 MCP 客户端实测。
 - `npx skills add` 通道（v0.1.9）已于 2026-12-12 端到端实测：
-  `--list` 能发现本仓全部四个 skill，装 `factory-screen` 时整文件夹
-  （SKILL.md、references/、example/）完整复制进了测试项目；Codex、
-  Cursor 等其他目标 agent 未逐个实测。
+  `--list` 能发现本仓的 skill，装 `factory-screen` 时整文件夹
+  （SKILL.md、references/、example/）完整复制进了测试项目；v0.2.0
+  新增第五个 skill（iotdashboard）。Codex、Cursor 等其他目标 agent
+  未逐个实测。
+- v0.2.1：冷链示例真正实现了其 SKILL.md 一直写的持久化/死区/预警带/
+  告警与事件之分，带 12 项无头断言（`example/test-cold-chain.js`，
+  已接 CI）。本版演示 HTML 未改，渲染未复查，请打开在线演示看效果。
 
 ## 许可证
 
