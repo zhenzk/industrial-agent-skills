@@ -37,7 +37,7 @@ jobs:
         run: node plugins/industrial-agent-skills/skills/mqtt-dashboard/example/mqtt-demo.js
       - name: Run cold-chain tests (persistence, deadband, event vs alarm)
         run: node plugins/industrial-agent-skills/skills/cold-chain-monitor/example/test-cold-chain.js
-      - name: Run cold-chain check (sample: 3 breach readings, 1 alarm episode, 1 event)
+      - name: Run cold-chain check (sample has 1 alarm episode and 1 event by design)
         run: |
           set +e
           node plugins/industrial-agent-skills/skills/cold-chain-monitor/example/cold-chain-check.js > /tmp/cold-chain.log 2>&1
