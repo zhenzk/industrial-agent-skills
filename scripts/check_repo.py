@@ -13,12 +13,16 @@ Checks:
   3. Every relative Markdown link inside plugins/ and the root README
      resolves to an existing file (catches moved docs, e.g. BUILD_STEPS.md
      -> references/BUILD_STEPS.md).
+  4. Version consistency: marketplace.json and plugin.json agree, and the
+     cold-chain guard holds (SKILL.md states chilled storage is 2-6 C and
+     the example defaults stay LOW=2 / HIGH=6, never a frozen range).
 
 With --extract-inline PATH, the inline <script> of index.html is written
 to PATH so CI can run `node --check` on it.
 Exits 0 when everything passes, 1 otherwise.
 """
 import argparse
+import json
 import re
 import sys
 from html.parser import HTMLParser
@@ -172,7 +176,38 @@ for md_path in sorted(ROOT.rglob('*.md')):
 if not failures:
     ok(f'all {checked} relative markdown links resolve')
 
-# ---------- 4. optional inline-script extraction ----------
+# ---------- 4. version consistency + cold-chain guard ----------
+print('version / cold-chain checks:')
+try:
+    marketplace = json.loads(
+        (ROOT / '.claude-plugin' / 'marketplace.json').read_text(encoding='utf-8'))
+    plugin = json.loads(
+        (ROOT / 'plugins' / 'industrial-agent-skills' / '.claude-plugin'
+         / 'plugin.json').read_text(encoding='utf-8'))
+    m_versions = [p.get('version') for p in marketplace.get('plugins', [])]
+    if m_versions == [plugin.get('version')] and plugin.get('version'):
+        ok(f"marketplace.json and plugin.json agree on version "
+           f"{plugin['version']}")
+    else:
+        fail(f'version drift: marketplace {m_versions} vs '
+             f"plugin {plugin.get('version')!r}")
+except (OSError, ValueError) as e:
+    fail(f'version files unreadable: {e}')
+
+cc_skill = (SKILLS / 'cold-chain-monitor' / 'SKILL.md').read_text(encoding='utf-8')
+if '2–6' in cc_skill:
+    ok('cold-chain SKILL.md states chilled storage is 2-6 C')
+else:
+    fail('cold-chain SKILL.md no longer states the 2-6 C chilled range')
+cc_example = (SKILLS / 'cold-chain-monitor' / 'example'
+              / 'cold-chain-check.js').read_text(encoding='utf-8')
+if re.search(r'const LOW = 2, HIGH = 6;', cc_example):
+    ok('cold-chain example defaults stay LOW=2 / HIGH=6')
+else:
+    fail('cold-chain example defaults drifted from LOW=2 / HIGH=6 '
+         '(frozen range must stay behind --demo-wrong-threshold)')
+
+# ---------- 5. optional inline-script extraction ----------
 parser = argparse.ArgumentParser()
 parser.add_argument('--extract-inline', default=None)
 args = parser.parse_args()

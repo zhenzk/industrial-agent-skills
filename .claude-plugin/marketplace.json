@@ -9,7 +9,7 @@
       "description": "Five agent skills for industrial/IoT development: MQTT real-time dashboards, 2.5D factory screens, cold-chain monitoring, Modbus register maps, and time-series dashboards (eight TSDBs + ThingsBoard + WebSocket).",
       "name": "industrial-agent-skills",
       "source": "./plugins/industrial-agent-skills",
-      "version": "0.2.1"
+      "version": "0.2.2"
     }
   ]
 }

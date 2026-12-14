@@ -91,7 +91,7 @@ comparison plan (three scenarios, fixed checklists).
 
 ## Verification status
 
-Honest limits, current as of v0.2.1:
+Honest limits, current as of v0.2.2:
 
 - The 2.5D demo is published as a live demo (GitHub Pages) and its
   rendering was checked from a real headless Chromium render: sticky alarm
@@ -114,6 +114,11 @@ Honest limits, current as of v0.2.1:
   example/) into a test project; v0.2.0 added the fifth skill
   (iotdashboard). Other target agents (Codex, Cursor, …) were not
   individually exercised here.
+- v0.2.2: `scripts/check_repo.py` (CI) now also guards version
+  consistency (marketplace.json vs plugin.json) and the cold-chain
+  defaults (SKILL.md states 2-6 C; example LOW=2 / HIGH=6), so a frozen
+  range or a half-bumped version fails CI instead of shipping quietly.
+  No skill content changed in this release.
 - v0.2.1: the cold-chain example now implements the persistence /
   deadband / warning-band / event-vs-alarm discipline its SKILL.md always
   described, with 12 headless assertions (`example/test-cold-chain.js`,
@@ -233,7 +238,7 @@ skill 是否真的改变了 agent 的产出，CI 测不出来，要手工对照�
 [TESTING.md](TESTING.md)（有 skill 与无 skill 的对照计划，三个场景，
 固定检查清单）。
 
-## 验证状态（截至 v0.2.1，如实记录）
+## 验证状态（截至 v0.2.2，如实记录）
 
 - 2.5D 演示已上线 GitHub Pages 在线演示，渲染用真实无头 Chromium
   截图核对过：吸顶告警横幅、带搁置倒计时的告警行、375 px 窄屏
@@ -252,6 +257,10 @@ skill 是否真的改变了 agent 的产出，CI 测不出来，要手工对照�
   （SKILL.md、references/、example/）完整复制进了测试项目；v0.2.0
   新增第五个 skill（iotdashboard）。Codex、Cursor 等其他目标 agent
   未逐个实测。
+- v0.2.2：`scripts/check_repo.py`（CI）新增版本一致性守卫
+  （marketplace.json 与 plugin.json 必须一致）与冷链守卫（SKILL.md
+  写明冷藏 2–6℃、示例默认 LOW=2 / HIGH=6），冷冻区间或只改一半的
+  版本号会在 CI 失败，不再悄悄发出去。本版未改 skill 内容。
 - v0.2.1：冷链示例真正实现了其 SKILL.md 一直写的持久化/死区/预警带/
   告警与事件之分，带 12 项无头断言（`example/test-cold-chain.js`，
   已接 CI）。本版演示 HTML 未改，渲染未复查，请打开在线演示看效果。
