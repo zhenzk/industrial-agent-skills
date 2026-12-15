@@ -13,9 +13,11 @@ Checks:
   3. Every relative Markdown link inside plugins/ and the root README
      resolves to an existing file (catches moved docs, e.g. BUILD_STEPS.md
      -> references/BUILD_STEPS.md).
-  4. Version consistency: marketplace.json and plugin.json agree, and the
-     cold-chain guard holds (SKILL.md states chilled storage is 2-6 C and
-     the example defaults stay LOW=2 / HIGH=6, never a frozen range).
+  4. Version consistency: marketplace.json and plugin.json agree, the
+     README verification-status headings (EN "current as of vX.Y.Z" and
+     ZH "截至 vX.Y.Z") name the same version, and the cold-chain guard
+     holds (SKILL.md states chilled storage is 2-6 C and the example
+     defaults stay LOW=2 / HIGH=6, never a frozen range).
 
 With --extract-inline PATH, the inline <script> of index.html is written
 to PATH so CI can run `node --check` on it.
@@ -191,6 +193,17 @@ try:
     else:
         fail(f'version drift: marketplace {m_versions} vs '
              f"plugin {plugin.get('version')!r}")
+    readme = (ROOT / 'README.md').read_text(encoding='utf-8')
+    for label, pat in [('EN', r'current as of v(\d+\.\d+\.\d+)'),
+                       ('ZH', r'截至 v(\d+\.\d+\.\d+)')]:
+        m = re.search(pat, readme)
+        if m and m.group(1) == plugin.get('version'):
+            ok(f'README {label} verification status names '
+               f"v{plugin['version']}")
+        else:
+            fail(f'README {label} verification status names '
+                 f"{m.group(1) if m else 'no version'}, plugin is "
+                 f"{plugin.get('version')!r} (half-bumped release?)")
 except (OSError, ValueError) as e:
     fail(f'version files unreadable: {e}')
 
