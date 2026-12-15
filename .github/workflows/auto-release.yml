@@ -1,0 +1,59 @@
+name: Auto release
+
+# Push docs/RELEASE_NOTES_vX.Y.Z.md to main (in the same push as the
+# version bump) and this workflow creates tag vX.Y.Z + Release from
+# that notes file. If the tag already exists it does nothing.
+# It fails closed when the notes version does not match
+# .claude-plugin/marketplace.json.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "docs/RELEASE_NOTES_v*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version
+        id: ver
+        run: |
+          latest=$(ls docs/RELEASE_NOTES_v*.md | sed -E 's|.*/RELEASE_NOTES_(v[0-9]+\.[0-9]+\.[0-9]+)\.md|\1|' | sort -V | tail -n 1)
+          declared=$(python3 -c "import json; print(json.load(open('.claude-plugin/marketplace.json'))['plugins'][0]['version'])")
+          if [ "v$declared" != "$latest" ]; then
+            echo "Notes version $latest does not match marketplace.json v$declared, refusing to release."
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/$latest" >/dev/null; then
+            echo "Tag $latest already exists, nothing to release."
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "version=$latest" >> "$GITHUB_OUTPUT"
+
+      - name: Create tag and Release
+        if: steps.ver.outputs.proceed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.ver.outputs.version }}" \
+            --title "${{ steps.ver.outputs.version }}" \
+            --notes-file "docs/RELEASE_NOTES_${{ steps.ver.outputs.version }}.md" \
+            --target "$GITHUB_SHA"
