@@ -12,7 +12,11 @@ Checks:
      self-contained (no http(s):// URLs, no <img>/<link>/external script).
   3. Every relative Markdown link inside plugins/ and the root README
      resolves to an existing file (catches moved docs, e.g. BUILD_STEPS.md
-     -> references/BUILD_STEPS.md).
+     -> references/BUILD_STEPS.md). Backticked `@path` mentions inside a
+     skill (iotdashboard's `@references/...`, `@templates/...` routing)
+     resolve relative to that skill's root — the Markdown-link check
+     cannot see them, and a renamed reference would silently break the
+     skill's routing table.
   4. Version consistency: marketplace.json and plugin.json agree, the
      README verification-status headings (EN "current as of vX.Y.Z" and
      ZH "截至 vX.Y.Z") name the same version, and the cold-chain guard
@@ -177,6 +181,25 @@ for md_path in sorted(ROOT.rglob('*.md')):
             fail(f'{md_path.relative_to(ROOT)}: broken link -> {target}')
 if not failures:
     ok(f'all {checked} relative markdown links resolve')
+
+# Backticked `@path` mentions resolve against the owning skill's root
+# (e.g. skills/iotdashboard/references/x.md mentioning `@templates/y.md`).
+print('@-reference checks:')
+AT_RE = re.compile(r'`@([^`\s]+)`')
+at_checked = 0
+at_failures_before = len(failures)
+for md_path in sorted(SKILLS.rglob('*.md')):
+    if 'node_modules' in md_path.parts:
+        continue
+    skill_root = SKILLS / md_path.relative_to(SKILLS).parts[0]
+    for ref in sorted(set(AT_RE.findall(
+            md_path.read_text(encoding='utf-8')))):
+        at_checked += 1
+        if not (skill_root / ref).exists():
+            fail(f'{md_path.relative_to(ROOT)}: broken @-reference '
+                 f'-> @{ref} (resolved against {skill_root.name}/)')
+if len(failures) == at_failures_before:
+    ok(f'all {at_checked} @-references resolve against their skill root')
 
 # ---------- 4. version consistency + cold-chain guard ----------
 print('version / cold-chain checks:')
