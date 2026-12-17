@@ -21,7 +21,10 @@ Checks:
      README verification-status headings (EN "current as of vX.Y.Z" and
      ZH "截至 vX.Y.Z") name the same version, and the cold-chain guard
      holds (SKILL.md states chilled storage is 2-6 C and the example
-     defaults stay LOW=2 / HIGH=6, never a frozen range).
+     defaults stay LOW=2 / HIGH=6, never a frozen range), and the
+     release-notes file for the current version exists under docs/
+     (it is the auto-release trigger — bumping the version without
+     it would silently publish nothing).
 
 With --extract-inline PATH, the inline <script> of index.html is written
 to PATH so CI can run `node --check` on it.
@@ -227,6 +230,13 @@ try:
             fail(f'README {label} verification status names '
                  f"{m.group(1) if m else 'no version'}, plugin is "
                  f"{plugin.get('version')!r} (half-bumped release?)")
+    notes = ROOT / 'docs' / f"RELEASE_NOTES_v{plugin.get('version')}.md"
+    if notes.exists():
+        ok(f'release notes for v{plugin["version"]} exist '
+           f'(docs/{notes.name}, the auto-release trigger)')
+    else:
+        fail(f'docs/{notes.name} missing: version bumped without '
+             f'release notes, auto-release would silently not fire')
 except (OSError, ValueError) as e:
     fail(f'version files unreadable: {e}')
 

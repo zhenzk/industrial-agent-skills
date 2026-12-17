@@ -91,7 +91,7 @@ comparison plan (three scenarios, fixed checklists).
 
 ## Verification status
 
-Honest limits, current as of v0.2.4:
+Honest limits, current as of v0.2.5:
 
 - The 2.5D demo is published as a live demo (GitHub Pages) and its
   rendering was checked from a real headless Chromium render: sticky alarm
@@ -114,6 +114,12 @@ Honest limits, current as of v0.2.4:
   example/) into a test project; v0.2.0 added the fifth skill
   (iotdashboard). Other target agents (Codex, Cursor, …) were not
   individually exercised here.
+- v0.2.5: `check_repo.py` now also requires
+  `docs/RELEASE_NOTES_v<version>.md` for the current version — that
+  file is the auto-release trigger, so bumping the version without
+  it would silently publish nothing. Negative test (notes file
+  renamed away) fails CI as expected. No skill content changed;
+  cold-chain rule remains 2-6 C, iotdashboard stays V1.0 / zhenzk.
 - v0.2.4: `check_repo.py` now also resolves backticked `@path`
   mentions inside a skill (iotdashboard's `@references/...` /
   `@templates/...` routing table) against the skill root — 41 such
@@ -249,7 +255,7 @@ skill 是否真的改变了 agent 的产出，CI 测不出来，要手工对照�
 [TESTING.md](TESTING.md)（有 skill 与无 skill 的对照计划，三个场景，
 固定检查清单）。
 
-## 验证状态（截至 v0.2.4，如实记录）
+## 验证状态（截至 v0.2.5，如实记录）
 
 - 2.5D 演示已上线 GitHub Pages 在线演示，渲染用真实无头 Chromium
   截图核对过：吸顶告警横幅、带搁置倒计时的告警行、375 px 窄屏
@@ -268,6 +274,11 @@ skill 是否真的改变了 agent 的产出，CI 测不出来，要手工对照�
   （SKILL.md、references/、example/）完整复制进了测试项目；v0.2.0
   新增第五个 skill（iotdashboard）。Codex、Cursor 等其他目标 agent
   未逐个实测。
+- v0.2.5：`check_repo.py` 新增发版说明守卫——当前版本的
+  `docs/RELEASE_NOTES_v<版本>.md` 必须存在，它是自动发版的触发器，
+  只 bump 版本不写说明会静默什么都不发；负向测试（临时移走说明
+  文件）正确使 CI 失败。本版未改 skill 内容，冷链口径仍为 2–6℃，
+  iotdashboard 仍为 V1.0 / 署名 zhenzk。
 - v0.2.4：`check_repo.py` 新增 skill 内反引号 `@路径` 引用检查
   （iotdashboard 的 `@references/...` / `@templates/...` 路由表共 41 处，
   此前 Markdown 链接检查看不见它们，引用文件改名会静默断路由），
