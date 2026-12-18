@@ -25,6 +25,10 @@ Checks:
      release-notes file for the current version exists under docs/
      (it is the auto-release trigger — bumping the version without
      it would silently publish nothing).
+  5. CI coverage: every skill folder is named in ci.yml's skills-ref
+     validation loop and every example .js file is named in ci.yml
+     (the node --check / run steps hardcode paths, so a new skill or
+     example that nobody wired in would ship unvalidated).
 
 With --extract-inline PATH, the inline <script> of index.html is written
 to PATH so CI can run `node --check` on it.
@@ -253,7 +257,35 @@ else:
     fail('cold-chain example defaults drifted from LOW=2 / HIGH=6 '
          '(frozen range must stay behind --demo-wrong-threshold)')
 
-# ---------- 5. optional inline-script extraction ----------
+# ---------- 5. CI coverage ----------
+print('CI coverage checks:')
+ci_path = ROOT / '.github' / 'workflows' / 'ci.yml'
+try:
+    ci_text = ci_path.read_text(encoding='utf-8')
+except OSError as e:
+    ci_text = ''
+    fail(f'ci.yml unreadable: {e}')
+if ci_text:
+    loop = re.search(r'for s in ([^;]+); do', ci_text)
+    loop_skills = loop.group(1).split() if loop else []
+    skill_names = sorted(d.name for d in SKILLS.iterdir() if d.is_dir())
+    missing = [n for n in skill_names if n not in loop_skills]
+    if missing:
+        fail(f'skills missing from ci.yml skills-ref loop: {missing} '
+             f'(new skill would ship unvalidated)')
+    else:
+        ok(f'all {len(skill_names)} skills are in the ci.yml '
+           f'skills-ref loop')
+    js_files = sorted(p for p in SKILLS.rglob('*.js')
+                      if 'node_modules' not in p.parts)
+    unwired = [str(p.relative_to(ROOT)) for p in js_files
+               if str(p.relative_to(ROOT)) not in ci_text]
+    if unwired:
+        fail(f'example JS not wired into ci.yml: {unwired}')
+    else:
+        ok(f'all {len(js_files)} example JS files are wired into ci.yml')
+
+# ---------- 6. optional inline-script extraction ----------
 parser = argparse.ArgumentParser()
 parser.add_argument('--extract-inline', default=None)
 args = parser.parse_args()
