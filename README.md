@@ -91,7 +91,7 @@ comparison plan (three scenarios, fixed checklists).
 
 ## Verification status
 
-Honest limits, current as of v0.2.6:
+Honest limits, current as of v0.2.7:
 
 - The 2.5D demo is published as a live demo (GitHub Pages) and its
   rendering was checked from a real headless Chromium render: sticky alarm
@@ -114,6 +114,14 @@ Honest limits, current as of v0.2.6:
   example/) into a test project; v0.2.0 added the fifth skill
   (iotdashboard). Other target agents (Codex, Cursor, …) were not
   individually exercised here.
+- v0.2.7: the `check_repo.py` CI-coverage guard now also covers
+  Python files — every .py under the skills tree (plus `scripts/`
+  itself) must be named in ci.yml or covered by a `<dir>/*.py` glob
+  there (iotdashboard's py_compile step), so a new Python example
+  nobody wired in fails CI instead of shipping without even a syntax
+  check. Negative test (unwired .py planted) fails as expected. No
+  skill content changed; cold-chain rule remains 2-6 C, iotdashboard
+  stays V1.0 / zhenzk.
 - v0.2.6: `check_repo.py` now also guards CI coverage — every skill
   folder must be named in ci.yml's skills-ref validation loop and
   every example .js file must be wired into ci.yml, since those steps
@@ -262,7 +270,7 @@ skill 是否真的改变了 agent 的产出，CI 测不出来，要手工对照�
 [TESTING.md](TESTING.md)（有 skill 与无 skill 的对照计划，三个场景，
 固定检查清单）。
 
-## 验证状态（截至 v0.2.6，如实记录）
+## 验证状态（截至 v0.2.7，如实记录）
 
 - 2.5D 演示已上线 GitHub Pages 在线演示，渲染用真实无头 Chromium
   截图核对过：吸顶告警横幅、带搁置倒计时的告警行、375 px 窄屏
@@ -281,6 +289,13 @@ skill 是否真的改变了 agent 的产出，CI 测不出来，要手工对照�
   （SKILL.md、references/、example/）完整复制进了测试项目；v0.2.0
   新增第五个 skill（iotdashboard）。Codex、Cursor 等其他目标 agent
   未逐个实测。
+- v0.2.7：`check_repo.py` 的 CI 覆盖守卫扩展到 Python 文件——
+  skills 树下每个 .py（及 `scripts/` 本身）必须出现在 ci.yml 里，
+  或被其中的 `<目录>/*.py` glob 覆盖（iotdashboard 的 py_compile
+  步骤）；新增 Python 示例没人接线会在 CI 失败，不再连语法检查都
+  没过就发出去。负向测试（植入未接线 .py）正确使检查失败。本版
+  未改 skill 内容，冷链口径仍为 2–6℃，iotdashboard 仍为 V1.0 /
+  署名 zhenzk。
 - v0.2.6：`check_repo.py` 新增 CI 覆盖守卫——每个 skill 文件夹必须
   出现在 ci.yml 的 skills-ref 校验循环里、每个示例 .js 必须接进
   ci.yml；这些步骤是硬编码路径的，新增 skill 或示例没人接线就会

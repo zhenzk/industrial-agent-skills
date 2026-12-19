@@ -26,9 +26,11 @@ Checks:
      (it is the auto-release trigger — bumping the version without
      it would silently publish nothing).
   5. CI coverage: every skill folder is named in ci.yml's skills-ref
-     validation loop and every example .js file is named in ci.yml
-     (the node --check / run steps hardcode paths, so a new skill or
-     example that nobody wired in would ship unvalidated).
+     validation loop, every example .js file is named in ci.yml, and
+     every .py file under the skills tree (plus scripts/ itself) is
+     named in ci.yml or covered by a `<dir>/*.py` glob there (the
+     node --check / py_compile / run steps hardcode paths, so a new
+     skill or example that nobody wired in would ship unvalidated).
 
 With --extract-inline PATH, the inline <script> of index.html is written
 to PATH so CI can run `node --check` on it.
@@ -284,6 +286,26 @@ if ci_text:
         fail(f'example JS not wired into ci.yml: {unwired}')
     else:
         ok(f'all {len(js_files)} example JS files are wired into ci.yml')
+    py_files = sorted(
+        [p for p in SKILLS.rglob('*.py')
+         if '__pycache__' not in p.parts]
+        + list((ROOT / 'scripts').glob('*.py')))
+
+    def py_wired(path):
+        rel = str(path.relative_to(ROOT))
+        if rel in ci_text:
+            return True
+        # iotdashboard is wired by directory glob, e.g.
+        # `py_compile .../iotdashboard/scripts/*.py`
+        return f'{path.parent.relative_to(ROOT)}/*.py' in ci_text
+
+    unwired_py = [str(p.relative_to(ROOT)) for p in py_files
+                  if not py_wired(p)]
+    if unwired_py:
+        fail(f'Python files not wired into ci.yml: {unwired_py} '
+             f'(new .py would ship without even a syntax check)')
+    else:
+        ok(f'all {len(py_files)} Python files are wired into ci.yml')
 
 # ---------- 6. optional inline-script extraction ----------
 parser = argparse.ArgumentParser()
