@@ -31,6 +31,9 @@ Checks:
      named in ci.yml or covered by a `<dir>/*.py` glob there (the
      node --check / py_compile / run steps hardcode paths, so a new
      skill or example that nobody wired in would ship unvalidated).
+  6. Every JSON file under the skills tree (example payloads, register
+     maps, package.json) parses as JSON — a trailing comma in an
+     example would otherwise only surface when a user copies it.
 
 With --extract-inline PATH, the inline <script> of index.html is written
 to PATH so CI can run `node --check` on it.
@@ -307,7 +310,20 @@ if ci_text:
     else:
         ok(f'all {len(py_files)} Python files are wired into ci.yml')
 
-# ---------- 6. optional inline-script extraction ----------
+# ---------- 6. example JSON parses ----------
+print('example JSON checks:')
+json_files = sorted(p for p in SKILLS.rglob('*.json')
+                    if 'node_modules' not in p.parts)
+json_failures_before = len(failures)
+for p in json_files:
+    try:
+        json.loads(p.read_text(encoding='utf-8'))
+    except (OSError, ValueError) as e:
+        fail(f'{p.relative_to(ROOT)}: invalid JSON: {e}')
+if len(failures) == json_failures_before:
+    ok(f'all {len(json_files)} JSON files under skills/ parse')
+
+# ---------- 7. optional inline-script extraction ----------
 parser = argparse.ArgumentParser()
 parser.add_argument('--extract-inline', default=None)
 args = parser.parse_args()
