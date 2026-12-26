@@ -34,6 +34,12 @@ Checks:
   6. Every JSON file under the skills tree (example payloads, register
      maps, package.json) parses as JSON — a trailing comma in an
      example would otherwise only surface when a user copies it.
+  7. Backticked relative paths in each SKILL.md (e.g.
+     `example/mqtt-demo.js`, `references/BUILD_STEPS.md`) resolve
+     against that skill's root — SKILL.md is the entry point an agent
+     follows, and neither the Markdown-link check nor the @-reference
+     check sees these, so a renamed example would silently break the
+     instructions.
 
 With --extract-inline PATH, the inline <script> of index.html is written
 to PATH so CI can run `node --check` on it.
@@ -323,7 +329,26 @@ for p in json_files:
 if len(failures) == json_failures_before:
     ok(f'all {len(json_files)} JSON files under skills/ parse')
 
-# ---------- 7. optional inline-script extraction ----------
+# ---------- 7. backticked paths in SKILL.md ----------
+print('SKILL.md path checks:')
+PATH_RE = re.compile(
+    r'`([A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+\.(?:js|py|json|html|md))`')
+path_checked = 0
+path_failures_before = len(failures)
+for skill_dir in sorted(SKILLS.iterdir()):
+    md = skill_dir / 'SKILL.md'
+    if not md.exists():
+        continue
+    for ref in sorted(set(PATH_RE.findall(
+            md.read_text(encoding='utf-8')))):
+        path_checked += 1
+        if not (skill_dir / ref).exists():
+            fail(f'{skill_dir.name}/SKILL.md: broken path -> `{ref}` '
+                 f'(resolved against {skill_dir.name}/)')
+if len(failures) == path_failures_before:
+    ok(f'all {path_checked} backticked paths in SKILL.md files resolve')
+
+# ---------- 8. optional inline-script extraction ----------
 parser = argparse.ArgumentParser()
 parser.add_argument('--extract-inline', default=None)
 args = parser.parse_args()

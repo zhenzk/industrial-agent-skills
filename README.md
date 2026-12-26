@@ -91,7 +91,7 @@ comparison plan (three scenarios, fixed checklists).
 
 ## Verification status
 
-Honest limits, current as of v0.2.8:
+Honest limits, current as of v0.2.9:
 
 - The 2.5D demo is published as a live demo (GitHub Pages) and its
   rendering was checked from a real headless Chromium render: sticky alarm
@@ -114,6 +114,13 @@ Honest limits, current as of v0.2.8:
   example/) into a test project; v0.2.0 added the fifth skill
   (iotdashboard). Other target agents (Codex, Cursor, …) were not
   individually exercised here.
+- v0.2.9: `check_repo.py` now also resolves backticked relative
+  paths in each SKILL.md (`example/...`, `references/...`) against
+  that skill's root — neither the Markdown-link check nor the
+  @-reference check saw them, so a renamed example would silently
+  break the instructions an agent follows. Negative test (planted
+  broken path) fails as expected. No skill content changed;
+  cold-chain rule remains 2-6 C, iotdashboard stays V1.0 / zhenzk.
 - v0.2.8: `check_repo.py` now also parses every JSON file under the
   skills tree (example payloads, register maps, package.json), so a
   trailing comma in an example fails CI instead of surfacing when a
@@ -276,7 +283,7 @@ skill 是否真的改变了 agent 的产出，CI 测不出来，要手工对照�
 [TESTING.md](TESTING.md)（有 skill 与无 skill 的对照计划，三个场景，
 固定检查清单）。
 
-## 验证状态（截至 v0.2.8，如实记录）
+## 验证状态（截至 v0.2.9，如实记录）
 
 - 2.5D 演示已上线 GitHub Pages 在线演示，渲染用真实无头 Chromium
   截图核对过：吸顶告警横幅、带搁置倒计时的告警行、375 px 窄屏
@@ -295,6 +302,12 @@ skill 是否真的改变了 agent 的产出，CI 测不出来，要手工对照�
   （SKILL.md、references/、example/）完整复制进了测试项目；v0.2.0
   新增第五个 skill（iotdashboard）。Codex、Cursor 等其他目标 agent
   未逐个实测。
+- v0.2.9：`check_repo.py` 新增 SKILL.md 反引号相对路径守卫
+  （`example/...`、`references/...` 按 skill 根目录解析）——
+  Markdown 链接检查与 @ 引用检查都看不见这类路径，示例改名会
+  静默弄断 agent 照着走的说明。负向测试（植入坏路径）正确使
+  检查失败。本版未改 skill 内容，冷链口径仍为 2–6℃，
+  iotdashboard 仍为 V1.0 / 署名 zhenzk。
 - v0.2.8：`check_repo.py` 新增示例 JSON 解析守卫——skills 树下
   每个 JSON（示例载荷、寄存器表、package.json）必须能解析，
   示例里多一个尾逗号会在 CI 失败，不再等用户复制时才暴露。
