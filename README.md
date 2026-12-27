@@ -91,7 +91,7 @@ comparison plan (three scenarios, fixed checklists).
 
 ## Verification status
 
-Honest limits, current as of v0.2.9:
+Honest limits, current as of v0.2.10:
 
 - The 2.5D demo is published as a live demo (GitHub Pages) and its
   rendering was checked from a real headless Chromium render: sticky alarm
@@ -114,6 +114,12 @@ Honest limits, current as of v0.2.9:
   example/) into a test project; v0.2.0 added the fifth skill
   (iotdashboard). Other target agents (Codex, Cursor, …) were not
   individually exercised here.
+- v0.2.10: `check_repo.py` now also resolves each marketplace
+  plugin entry's `source` to a directory whose plugin.json name
+  matches the entry — a typo'd source path would make the plugin
+  uninstallable while CI stayed green. Negative test (planted
+  typo) fails as expected. No skill content changed; cold-chain
+  rule remains 2-6 C, iotdashboard stays V1.0 / zhenzk.
 - v0.2.9: `check_repo.py` now also resolves backticked relative
   paths in each SKILL.md (`example/...`, `references/...`) against
   that skill's root — neither the Markdown-link check nor the
@@ -283,7 +289,7 @@ skill 是否真的改变了 agent 的产出，CI 测不出来，要手工对照�
 [TESTING.md](TESTING.md)（有 skill 与无 skill 的对照计划，三个场景，
 固定检查清单）。
 
-## 验证状态（截至 v0.2.9，如实记录）
+## 验证状态（截至 v0.2.10，如实记录）
 
 - 2.5D 演示已上线 GitHub Pages 在线演示，渲染用真实无头 Chromium
   截图核对过：吸顶告警横幅、带搁置倒计时的告警行、375 px 窄屏
@@ -302,6 +308,11 @@ skill 是否真的改变了 agent 的产出，CI 测不出来，要手工对照�
   （SKILL.md、references/、example/）完整复制进了测试项目；v0.2.0
   新增第五个 skill（iotdashboard）。Codex、Cursor 等其他目标 agent
   未逐个实测。
+- v0.2.10：`check_repo.py` 新增 marketplace source 守卫——每个
+  插件条目的 `source` 必须指向含 plugin.json 且名称一致的目录，
+  路径打错会让插件装不上而 CI 仍全绿。负向测试（植入错路径）
+  正确使检查失败。本版未改 skill 内容，冷链口径仍为 2–6℃，
+  iotdashboard 仍为 V1.0 / 署名 zhenzk。
 - v0.2.9：`check_repo.py` 新增 SKILL.md 反引号相对路径守卫
   （`example/...`、`references/...` 按 skill 根目录解析）——
   Markdown 链接检查与 @ 引用检查都看不见这类路径，示例改名会

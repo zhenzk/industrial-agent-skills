@@ -24,7 +24,10 @@ Checks:
      defaults stay LOW=2 / HIGH=6, never a frozen range), and the
      release-notes file for the current version exists under docs/
      (it is the auto-release trigger — bumping the version without
-     it would silently publish nothing).
+     it would silently publish nothing). Each marketplace plugin
+     entry's `source` must resolve to a directory whose
+     .claude-plugin/plugin.json name matches the entry — a typo'd
+     source path makes the plugin uninstallable while CI stays green.
   5. CI coverage: every skill folder is named in ci.yml's skills-ref
      validation loop, every example .js file is named in ci.yml, and
      every .py file under the skills tree (plus scripts/ itself) is
@@ -234,6 +237,20 @@ try:
     else:
         fail(f'version drift: marketplace {m_versions} vs '
              f"plugin {plugin.get('version')!r}")
+    for entry in marketplace.get('plugins', []):
+        src = entry.get('source', '')
+        manifest = ROOT / src / '.claude-plugin' / 'plugin.json'
+        if not manifest.exists():
+            fail(f"marketplace plugin {entry.get('name')!r}: source "
+                 f'{src!r} has no .claude-plugin/plugin.json '
+                 f'(plugin would be uninstallable)')
+            continue
+        found = json.loads(manifest.read_text(encoding='utf-8'))
+        if found.get('name') != entry.get('name'):
+            fail(f"marketplace plugin {entry.get('name')!r}: plugin.json "
+                 f"name is {found.get('name')!r}")
+        else:
+            ok(f"marketplace source {src} resolves and names match")
     readme = (ROOT / 'README.md').read_text(encoding='utf-8')
     for label, pat in [('EN', r'current as of v(\d+\.\d+\.\d+)'),
                        ('ZH', r'截至 v(\d+\.\d+\.\d+)')]:
