@@ -43,6 +43,9 @@ Checks:
      follows, and neither the Markdown-link check nor the @-reference
      check sees these, so a renamed example would silently break the
      instructions.
+  8. Every skill folder is listed in both README skill tables (EN
+     linked row and ZH plain row) — a new skill that nobody added to
+     the README would be invisible to users while CI stayed green.
 
 With --extract-inline PATH, the inline <script> of index.html is written
 to PATH so CI can run `node --check` on it.
@@ -365,7 +368,25 @@ for skill_dir in sorted(SKILLS.iterdir()):
 if len(failures) == path_failures_before:
     ok(f'all {path_checked} backticked paths in SKILL.md files resolve')
 
-# ---------- 8. optional inline-script extraction ----------
+# ---------- 8. README skill tables list every skill ----------
+print('README skill table checks:')
+readme_text = (ROOT / 'README.md').read_text(encoding='utf-8')
+table_failures_before = len(failures)
+for skill_dir in sorted(SKILLS.iterdir()):
+    if not skill_dir.is_dir():
+        continue
+    en_row = f'| [{skill_dir.name}](' in readme_text
+    zh_row = f'| {skill_dir.name} |' in readme_text
+    if not en_row:
+        fail(f'README EN skill table missing row for {skill_dir.name} '
+             f'(skill would be invisible to users)')
+    if not zh_row:
+        fail(f'README ZH skill table missing row for {skill_dir.name} '
+             f'(skill would be invisible to users)')
+if len(failures) == table_failures_before:
+    ok('every skill is listed in both README skill tables (EN + ZH)')
+
+# ---------- 9. optional inline-script extraction ----------
 parser = argparse.ArgumentParser()
 parser.add_argument('--extract-inline', default=None)
 args = parser.parse_args()
