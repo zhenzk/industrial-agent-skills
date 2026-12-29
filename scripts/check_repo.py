@@ -46,6 +46,12 @@ Checks:
   8. Every skill folder is listed in both README skill tables (EN
      linked row and ZH plain row) — a new skill that nobody added to
      the README would be invisible to users while CI stayed green.
+  9. The README verification-status lists carry a changelog entry
+     for the current version in both languages (EN "- vX.Y.Z:" and
+     ZH "- vX.Y.Z：") — the heading guard (check 4) catches a
+     half-bumped heading, but a release whose entry was never
+     written would still pass with the previous version's entry
+     on top.
 
 With --extract-inline PATH, the inline <script> of index.html is written
 to PATH so CI can run `node --check` on it.
@@ -386,7 +392,26 @@ for skill_dir in sorted(SKILLS.iterdir()):
 if len(failures) == table_failures_before:
     ok('every skill is listed in both README skill tables (EN + ZH)')
 
-# ---------- 9. optional inline-script extraction ----------
+# ---------- 9. README changelog entry for current version ----------
+print('README changelog checks:')
+try:
+    current_version = json.loads(
+        (ROOT / 'plugins' / 'industrial-agent-skills' / '.claude-plugin'
+         / 'plugin.json').read_text(encoding='utf-8')).get('version', '')
+except (OSError, ValueError):
+    current_version = ''
+changelog_failures_before = len(failures)
+if current_version:
+    for label, marker in [('EN', f'- v{current_version}:'),
+                          ('ZH', f'- v{current_version}：')]:
+        if marker not in readme_text:
+            fail(f'README {label} verification status has no changelog '
+                 f'entry for v{current_version} (release shipped '
+                 f'without its README entry?)')
+if len(failures) == changelog_failures_before and current_version:
+    ok(f'README EN + ZH changelog entries exist for v{current_version}')
+
+# ---------- 10. optional inline-script extraction ----------
 parser = argparse.ArgumentParser()
 parser.add_argument('--extract-inline', default=None)
 args = parser.parse_args()
