@@ -24,7 +24,8 @@ Checks:
      defaults stay LOW=2 / HIGH=6, never a frozen range), and the
      release-notes file for the current version exists under docs/
      (it is the auto-release trigger — bumping the version without
-     it would silently publish nothing). Each marketplace plugin
+     it would silently publish nothing), and the iotdashboard skill
+     keeps its pinned V1.0 / zhenzk attribution line. Each marketplace plugin
      entry's `source` must resolve to a directory whose
      .claude-plugin/plugin.json name matches the entry — a typo'd
      source path makes the plugin uninstallable while CI stays green.
@@ -293,6 +294,14 @@ if re.search(r'const LOW = 2, HIGH = 6;', cc_example):
 else:
     fail('cold-chain example defaults drifted from LOW=2 / HIGH=6 '
          '(frozen range must stay behind --demo-wrong-threshold)')
+
+iot_skill = (SKILLS / 'iotdashboard' / 'SKILL.md').read_text(encoding='utf-8')
+if '定版 V1.0 / 署名 zhenzk' in iot_skill:
+    ok('iotdashboard SKILL.md keeps pinned V1.0 / zhenzk attribution')
+else:
+    fail('iotdashboard SKILL.md lost its pinned V1.0 / zhenzk '
+         'attribution line (version/attribution are pinned, do not '
+         'bump or re-attribute without the maintainer)')
 
 # ---------- 5. CI coverage ----------
 print('CI coverage checks:')

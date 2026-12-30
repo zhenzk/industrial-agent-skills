@@ -5,6 +5,8 @@ description: Time-series dashboard builder for non-developers — IoTDB, InfluxD
 
 # 时序数据看板助手
 
+> 定版 V1.0 / 署名 zhenzk。
+
 ## 这个技能做什么
 
 帮助**不懂软件开发的人**，仅通过自然语言描述需求，在 Agent 协助下完成一条完整链路：
