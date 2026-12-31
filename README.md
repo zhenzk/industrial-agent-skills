@@ -91,7 +91,7 @@ comparison plan (three scenarios, fixed checklists).
 
 ## Verification status
 
-Honest limits, current as of v0.2.13:
+Honest limits, current as of v0.2.14:
 
 - The 2.5D demo is published as a live demo (GitHub Pages) and its
   rendering was checked from a real headless Chromium render: sticky alarm
@@ -114,6 +114,13 @@ Honest limits, current as of v0.2.13:
   example/) into a test project; v0.2.0 added the fifth skill
   (iotdashboard). Other target agents (Codex, Cursor, …) were not
   individually exercised here.
+- v0.2.14: `check_repo.py` now also guards license consistency —
+  plugin.json's `license` field must match the root LICENSE
+  title line, so the marketplace manifest and the license file
+  cannot drift apart while CI stays green. Negative test
+  (planted mismatch) fails as expected. No skill content
+  changed; cold-chain rule remains 2-6 C, iotdashboard stays
+  V1.0 / zhenzk.
 - v0.2.13: `check_repo.py` now also guards the iotdashboard
   skill's pinned attribution — its SKILL.md must keep the
   "定版 V1.0 / 署名 zhenzk" line, so a version bump or
@@ -309,7 +316,7 @@ skill 是否真的改变了 agent 的产出，CI 测不出来，要手工对照�
 [TESTING.md](TESTING.md)（有 skill 与无 skill 的对照计划，三个场景，
 固定检查清单）。
 
-## 验证状态（截至 v0.2.13，如实记录）
+## 验证状态（截至 v0.2.14，如实记录）
 
 - 2.5D 演示已上线 GitHub Pages 在线演示，渲染用真实无头 Chromium
   截图核对过：吸顶告警横幅、带搁置倒计时的告警行、375 px 窄屏
@@ -328,6 +335,12 @@ skill 是否真的改变了 agent 的产出，CI 测不出来，要手工对照�
   （SKILL.md、references/、example/）完整复制进了测试项目；v0.2.0
   新增第五个 skill（iotdashboard）。Codex、Cursor 等其他目标 agent
   未逐个实测。
+- v0.2.14：`check_repo.py` 新增 license 一致性守卫——
+  plugin.json 的 `license` 字段必须与根目录 LICENSE 标题行
+  一致，市场清单与许可证文件不能在 CI 全绿时悄悄不一致。
+  负向测试（植入不一致）正确使检查失败。本版未改 skill
+  内容，冷链口径仍为 2–6℃，iotdashboard 仍为 V1.0 / 署名
+  zhenzk。
 - v0.2.13：`check_repo.py` 新增 iotdashboard 定版署名守卫——
   其 SKILL.md 必须保留「定版 V1.0 / 署名 zhenzk」一行，升版或
   改署名不能在 CI 全绿时悄悄混入。负向测试（植入删除）正确使

@@ -53,6 +53,11 @@ Checks:
      half-bumped heading, but a release whose entry was never
      written would still pass with the previous version's entry
      on top.
+ 10. License consistency: plugin.json's `license` field must match
+     the root LICENSE file's title line (e.g. "MIT" vs
+     "MIT License") — the marketplace shows the manifest field,
+     users read the file, and a drift between them would
+     misstate the terms while CI stayed green.
 
 With --extract-inline PATH, the inline <script> of index.html is written
 to PATH so CI can run `node --check` on it.
@@ -420,7 +425,22 @@ if current_version:
 if len(failures) == changelog_failures_before and current_version:
     ok(f'README EN + ZH changelog entries exist for v{current_version}')
 
-# ---------- 10. optional inline-script extraction ----------
+# ---------- 10. license consistency ----------
+print('license checks:')
+try:
+    declared = json.loads(
+        (ROOT / 'plugins' / 'industrial-agent-skills' / '.claude-plugin'
+         / 'plugin.json').read_text(encoding='utf-8')).get('license', '')
+    title = (ROOT / 'LICENSE').read_text(encoding='utf-8').splitlines()[0].strip()
+    if declared and title == f'{declared} License':
+        ok(f'plugin.json license {declared!r} matches root LICENSE title')
+    else:
+        fail(f'license drift: plugin.json declares {declared!r} but root '
+             f'LICENSE title is {title!r}')
+except (OSError, ValueError, IndexError) as e:
+    fail(f'license files unreadable: {e}')
+
+# ---------- 11. optional inline-script extraction ----------
 parser = argparse.ArgumentParser()
 parser.add_argument('--extract-inline', default=None)
 args = parser.parse_args()
