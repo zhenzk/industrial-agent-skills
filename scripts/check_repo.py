@@ -440,7 +440,27 @@ try:
 except (OSError, ValueError, IndexError) as e:
     fail(f'license files unreadable: {e}')
 
-# ---------- 11. optional inline-script extraction ----------
+# ---------- 11. README install commands match manifests ----------
+print('install command checks:')
+try:
+    market_name = json.loads(
+        (ROOT / '.claude-plugin' / 'marketplace.json')
+        .read_text(encoding='utf-8')).get('name', '')
+    plugin_name = json.loads(
+        (ROOT / 'plugins' / 'industrial-agent-skills' / '.claude-plugin'
+         / 'plugin.json').read_text(encoding='utf-8')).get('name', '')
+    install_cmd = f'/plugin install {plugin_name}@{market_name}'
+    count = readme_text.count(install_cmd)
+    if market_name and plugin_name and count >= 2:
+        ok(f'README EN + ZH install commands read {install_cmd!r}')
+    else:
+        fail(f'README install command {install_cmd!r} appears '
+             f'{count} time(s), expected EN + ZH (renamed plugin/'
+             f'marketplace would break copy-paste install)')
+except (OSError, ValueError) as e:
+    fail(f'install command check unreadable: {e}')
+
+# ---------- 12. optional inline-script extraction ----------
 parser = argparse.ArgumentParser()
 parser.add_argument('--extract-inline', default=None)
 args = parser.parse_args()
