@@ -91,7 +91,7 @@ comparison plan (three scenarios, fixed checklists).
 
 ## Verification status
 
-Honest limits, current as of v0.2.15:
+Honest limits, current as of v0.2.16:
 
 - The 2.5D demo is published as a live demo (GitHub Pages) and its
   rendering was checked from a real headless Chromium render: sticky alarm
@@ -114,6 +114,14 @@ Honest limits, current as of v0.2.15:
   example/) into a test project; v0.2.0 added the fifth skill
   (iotdashboard). Other target agents (Codex, Cursor, …) were not
   individually exercised here.
+- v0.2.16: `check_repo.py` now also guards the `npx skills add`
+  examples — every `--skill <name>` in the README (EN + ZH) must
+  name a skill folder that exists, and the `<owner>/<repo>` slug
+  must match marketplace.json, so a renamed skill or repo cannot
+  break the copy-paste install for non-Claude-Code agents while
+  CI stays green. Negative test (planted wrong skill name) fails
+  as expected. No skill content changed; cold-chain rule remains
+  2-6 C, iotdashboard stays V1.0 / zhenzk.
 - v0.2.15: `check_repo.py` now also guards the README install
   commands — both EN and ZH must read
   `/plugin install <plugin>@<marketplace>` matching plugin.json
@@ -324,7 +332,7 @@ skill 是否真的改变了 agent 的产出，CI 测不出来，要手工对照�
 [TESTING.md](TESTING.md)（有 skill 与无 skill 的对照计划，三个场景，
 固定检查清单）。
 
-## 验证状态（截至 v0.2.15，如实记录）
+## 验证状态（截至 v0.2.16，如实记录）
 
 - 2.5D 演示已上线 GitHub Pages 在线演示，渲染用真实无头 Chromium
   截图核对过：吸顶告警横幅、带搁置倒计时的告警行、375 px 窄屏
@@ -343,6 +351,13 @@ skill 是否真的改变了 agent 的产出，CI 测不出来，要手工对照�
   （SKILL.md、references/、example/）完整复制进了测试项目；v0.2.0
   新增第五个 skill（iotdashboard）。Codex、Cursor 等其他目标 agent
   未逐个实测。
+- v0.2.16：`check_repo.py` 新增 `npx skills add` 示例守卫——
+  README 中英两处每个 `--skill <name>` 必须指向真实存在的
+  skill 文件夹，`<owner>/<repo>` 必须与 marketplace.json
+  一致，skill 或仓库改名不能在 CI 全绿时悄悄弄坏非
+  Claude Code agent 的复制粘贴安装。负向测试（植入错误
+  skill 名）正确使检查失败。本版未改 skill 内容，冷链口径
+  仍为 2–6℃，iotdashboard 仍为 V1.0 / 署名 zhenzk。
 - v0.2.15：`check_repo.py` 新增 README 安装命令守卫——中英
   两处都必须是与 plugin.json、marketplace.json 名称一致的
   `/plugin install <plugin>@<marketplace>`，改名不能在 CI

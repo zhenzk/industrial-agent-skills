@@ -58,6 +58,13 @@ Checks:
      "MIT License") — the marketplace shows the manifest field,
      users read the file, and a drift between them would
      misstate the terms while CI stayed green.
+ 11. README install commands must match the manifests (EN + ZH
+     `/plugin install <plugin>@<marketplace>`), and every
+     `npx skills add <owner>/<repo> --skill <name>` example must
+     name a skill folder that exists, with the slug matching the
+     marketplace owner/name — a renamed skill or repo would break
+     the copy-paste install for non-Claude-Code agents while CI
+     stayed green.
 
 With --extract-inline PATH, the inline <script> of index.html is written
 to PATH so CI can run `node --check` on it.
@@ -459,6 +466,33 @@ try:
              f'marketplace would break copy-paste install)')
 except (OSError, ValueError) as e:
     fail(f'install command check unreadable: {e}')
+
+# npx skills examples must name a real skill and this repo's slug
+print('npx skills command checks:')
+try:
+    market = json.loads(
+        (ROOT / '.claude-plugin' / 'marketplace.json')
+        .read_text(encoding='utf-8'))
+    slug = f"{market.get('owner', {}).get('name', '')}/{market.get('name', '')}"
+    skill_names = {d.name for d in SKILLS.iterdir() if d.is_dir()}
+    examples = re.findall(
+        r'npx skills add (\S+) --skill (\S+)', readme_text)
+    npx_failures_before = len(failures)
+    if len(examples) < 2:
+        fail(f'README npx skills --skill examples: {len(examples)} '
+             f'found, expected EN + ZH')
+    for found_slug, skill in examples:
+        if found_slug != slug:
+            fail(f'README npx skills slug {found_slug!r} != {slug!r} '
+                 f'(copy-paste install would fetch the wrong repo)')
+        if skill not in skill_names:
+            fail(f'README npx skills --skill {skill!r} is not a skill '
+                 f'folder in this repo (renamed skill?)')
+    if len(failures) == npx_failures_before:
+        ok(f'all {len(examples)} README npx skills examples name a '
+           f'real skill in {slug}')
+except (OSError, ValueError) as e:
+    fail(f'npx skills command check unreadable: {e}')
 
 # ---------- 12. optional inline-script extraction ----------
 parser = argparse.ArgumentParser()
